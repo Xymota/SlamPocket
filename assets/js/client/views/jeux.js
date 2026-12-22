@@ -1,5 +1,5 @@
 import {
-  arcadeClaim, arcadeGames, arcadeSeed, comboAnswer, comboChoices, comboHints, connexionsBoard, connexionsClose, connexionsThemes, duels,
+  arcadeDay, arcadeGames, arcadeSeed, comboAnswer, comboChoices, comboHints, connexionsBoard, connexionsClose, connexionsThemes, duels,
   groupKinds, isArcade, judge, openGames, rarer, ringQuiz,
 } from '../../arcade.js';
 import { book } from '../api.js';
@@ -20,24 +20,26 @@ const art = {
   duel: `<div class="art art-duels"><i class="d-l">${icon('star', 34)}</i><b class="vs">VS</b><i class="d-r">${icon('crown', 34)}</i></div>`,
 };
 const games = {
-  catchdle: ['Catchdle', 'Une carte mystère à retrouver en vingt essais. Chaque essai te dit ce qui colle.', 'De 20 à 40 pièces'],
-  connexions: ['Connexions', 'Seize cartes, quatre groupes de quatre qui ont un point commun. Quatre erreurs et c’est perdu.', '25 pièces'],
-  combo: ['L’enchaînement', 'Trois prises, puis la prise de finition. Retrouve le bon ordre en huit essais.', '15 pièces'],
-  memory: ['Memory', 'Seize cartes cachées, huit paires à retrouver. Moins tu retournes de cartes, plus tu gagnes.', 'De 5 à 30 pièces'],
-  voisins: ['Les Voisins', 'Range neuf cartes dans la grille. Deux voisines doivent toujours avoir un point commun.', 'De 10 à 25 pièces'],
-  quiz: ['Quiz du ring', 'Cinq questions sur toute l’histoire du catch, de plus en plus dures. Il faut quatre bonnes réponses.', '15 pièces'],
-  duel: ['Duel de rareté', 'Deux cartes d’une même édition : laquelle est la plus rare ? Enchaîne les duels, la première erreur arrête la série.', 'Une pièce par duel, 12 au plus'],
+  catchdle: ['Catchdle', 'Une carte mystère à retrouver en vingt essais. Chaque essai te dit ce qui colle.'],
+  connexions: ['Connexions', 'Seize cartes, quatre groupes de quatre qui ont un point commun. Quatre erreurs et c’est perdu.'],
+  combo: ['L’enchaînement', 'Trois prises, puis la prise de finition. Retrouve le bon ordre en huit essais.'],
+  memory: ['Memory', 'Seize cartes cachées, huit paires à retrouver. Moins tu retournes de cartes, plus tu gagnes.'],
+  voisins: ['Les Voisins', 'Range neuf cartes dans la grille. Deux voisines doivent toujours avoir un point commun.'],
+  quiz: ['Quiz du ring', 'Cinq questions sur toute l’histoire du catch, de plus en plus dures. Il faut quatre bonnes réponses.'],
+  duel: ['Duel de rareté', 'Deux cartes d’une même édition : laquelle est la plus rare ? Enchaîne les duels, la première erreur arrête la série.'],
 };
 
 let current = new URLSearchParams(location.search).get('jeu');
 if (!isArcade(current)) current = undefined;
-/** The running game: { seed, moves, day } for the daily game, { seed, moves } for free play. */
+/** The running game: { seed, moves, left, day, round } for a paid game, { seed, moves } for free play. `left`: the coins still to win today. */
 let run;
 let picked = [];
 let sending = false;
 
 const day = () => state.game.player.daily.date;
-const claimOf = id => state.game.player.claims[arcadeClaim(id, day())];
+const today = id => arcadeDay(id, state.game.player);
+/** The server has counted the paid game on screen. */
+const recorded = () => today(current).round > run.round;
 const saveKey = id => `slampocket-arcade:${state.game.player.id}:${id}`;
 const bestKey = () => `slampocket-duel:${state.game.player.id}`;
 const bestStreak = () => Number(localStorage.getItem(bestKey())) || 0;
@@ -55,10 +57,11 @@ function startRun(free) {
   resetGrids();
   const { player } = state.game;
   if (free) { run = { seed: 'free:' + crypto.getRandomValues(new Uint32Array(2)).join(''), moves: [] }; return; }
-  run = { seed: arcadeSeed(current, player.id, day()), moves: [], day: day() };
+  const { round, left } = today(current);
+  run = { seed: arcadeSeed(current, player.id, day(), round), moves: [], day: day(), round, left };
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey(current)));
-    if (saved?.day === run.day) { run.moves = saved.moves; verdict(); }
+    if (saved?.day === run.day && (saved.round ?? 0) === round) { run.moves = saved.moves; verdict(); }
   } catch { run.moves = []; }
 }
 
@@ -66,29 +69,27 @@ async function finish() {
   if (['memory', 'voisins'].includes(current) && verdict().finished) keepRecord(current, run.moves.length);
   // A perfect game of Connexions reveals a secret, even when it is played for free.
   if (current === 'connexions' && !run.day && verdict().won && run.moves.length === 4) findSecret('ecw', { answer: run.seed, moves: run.moves });
-  if (!run.day || sending || claimOf(current) !== undefined || !verdict().finished) return;
+  if (!run.day || sending || recorded() || !verdict().finished) return;
   sending = true;
-  await send({ type: 'arcade', id: current, moves: run.moves });
+  const id = current;
+  if (await send({ type: 'arcade', id, moves: run.moves })) localStorage.removeItem(saveKey(id));
   sending = false;
 }
 
 function move(value, draw) {
   if (verdict().finished) return;
   run.moves.push(value);
-  if (run.day) localStorage.setItem(saveKey(current), JSON.stringify({ day: run.day, moves: run.moves }));
+  if (run.day) localStorage.setItem(saveKey(current), JSON.stringify({ day: run.day, round: run.round, moves: run.moves }));
   draw();
   finish();
 }
 
 function lobbyCard(id) {
-  const [name, text, prize] = games[id];
-  const claim = claimOf(id);
-  const played = claim !== undefined;
-  const status = claim > 0 ? `${icon('check', 16)}Gagné : ${claim} pièces` : played ? 'Déjà joué aujourd’hui' : 'Partie du jour à jouer';
-  const best = id === 'duel' && bestStreak() ? `. Record : ${bestStreak()}` : '';
-  return `<button type="button" class="game gm-${id}" data-act="game" data-id="${id}">${art[id]}<span class="g-body"><h2>${name}</h2>
-    <span class="g-status ${claim > 0 ? 'ok' : ''}">${status}${best}</span><span class="g-desc">${text}</span>
-    <span class="g-foot"><span class="g-earn">${coin(16)}${prize}</span><span class="g-cta">${played ? 'Partie libre' : 'Jouer'} ${icon('arrow-right', 16)}</span></span></span></button>`;
+  const [name, text] = games[id];
+  const { won, cap, left } = today(id);
+  const best = id === 'duel' && bestStreak() ? ` Record : ${bestStreak()}.` : '';
+  return `<button type="button" class="game gm-${id}" data-act="game" data-id="${id}">${art[id]}<span class="g-body"><h2>${name}</h2><span class="g-desc">${text}${best}</span>
+    <span class="g-foot"><span class="g-earn">${coin(16)}${won}/${cap} pièces</span><span class="g-cta">${left ? 'Jouer' : 'Partie libre'} ${icon('arrow-right', 16)}</span></span></span></button>`;
 }
 
 const tile = card => `<img src="assets/cards/${esc(card.image)}" alt="" draggable="false"><span>${esc(card.subject)}</span>`;
@@ -163,32 +164,35 @@ const boards = {
 
 function table() {
   const [name, text] = games[current];
-  const { finished, won } = verdict();
-  const claim = claimOf(current);
-  const prize = run.day && (won || claim > 0) ? ` +${claim ?? '…'} pièces` : '';
+  const { finished, won, coins } = verdict();
+  const purse = today(current);
+  const prize = run.day && coins ? ` +${recorded() ? Math.min(run.left, coins) : '…'} pièces` : '';
+  const status = run.day ? `${coin(16)}<b>${purse.won}/${purse.cap} pièces</b> gagnées aujourd’hui` : 'Partie libre, sans récompense';
+  // Coins are left to win: the next game is paid too.
+  const next = purse.left ? '<button type="button" class="btn-white" data-act="again">Rejouer</button>' : '<button type="button" class="btn-white" data-act="free">Partie libre</button>';
   const title = current === 'duel' ? streakText(streakOf()) : won ? (['memory', 'voisins'].includes(current) ? `Gagné en ${run.moves.length} coups !` : 'Gagné !') : 'Perdu cette fois.';
   return `<div class="page-col play gm-${current}"><button type="button" class="ul-link back" data-act="lobby">${icon('arrow-left', 16)}Salle de jeux</button>
-    <header class="play-head"><h1 class="h-page">${name}</h1><p class="lead">${text}</p></header><p class="muted-sm">${run.day ? 'Partie du jour' : 'Partie libre, sans récompense'}</p>
-    ${finished ? `<div class="result ${won ? 'won' : 'lost'}" role="status"><strong>${title}${prize}</strong><button type="button" class="btn-white" data-act="free">Partie libre</button></div>` : ''}
+    <header class="play-head"><h1 class="h-page">${name}</h1><p class="lead">${text}</p></header><p class="muted-sm purse">${status}</p>
+    ${finished ? `<div class="result ${won ? 'won' : 'lost'}" role="status"><strong>${title}${prize}</strong>${next}</div>` : ''}
     <div class="board">${boards[current](finished)}</div></div>`;
 }
 
 export function render() {
   if (current) {
-    // The daily puzzle changes at midnight UTC.
-    if (!run || (run.day && run.day !== day())) startRun(claimOf(current) !== undefined);
+    // The coins start again at midnight UTC. A paid game already counted from another tab gives way to the next one.
+    if (!run || (run.day && (run.day !== day() || (recorded() && !verdict().finished)))) startRun(!today(current).left);
     if (current === 'catchdle') catchdleDrawn();
     return table();
   }
-  return `<div class="page-col"><h1 class="h-page">Salle de jeux</h1><p class="lead">Cinq jeux à jouer chaque jour pour gagner des pièces.</p>
+  return `<div class="page-col"><h1 class="h-page">Salle de jeux</h1><p class="lead">Cinq jeux pour gagner des pièces chaque jour.</p>
     <div class="games">${openGames.map(lobbyCard).join('')}</div>
-    <p class="fine">Les parties du jour repartent à minuit, heure UTC. Tous les jeux se rejouent ensuite en partie libre, sans pièces.</p></div>`;
+    <p class="fine">Rejoue à un jeu jusqu’à gagner toutes ses pièces du jour. Les parties sont ensuite libres, sans pièces. Les compteurs repartent à zéro à minuit, heure UTC.</p></div>`;
 }
 
 function go(id, draw) {
   current = id;
   run = undefined;
-  history.pushState(null, '', id ? '?jeu=' + id : location.pathname);
+  history.pushState(null, '', location.pathname + (id ? '?jeu=' + id : ''));
   draw();
   scrollTo(0, 0);
 }
@@ -226,6 +230,8 @@ export const actions = {
   game: ({ dataset: { id } }, draw) => go(id, draw),
   lobby: (_, draw) => go(undefined, draw),
   free(_, draw) { startRun(true); draw(); },
+  /** Also sends again a finished game that the server could not count. */
+  again(_, draw) { startRun(!today(current).left); draw(); finish(); },
   pick({ dataset: { id } }, draw) {
     if (picked.includes(id)) picked = picked.filter(other => other !== id);
     else if (picked.length < 4) picked.push(id);
@@ -286,5 +292,5 @@ export function start(draw) {
     draw();
   });
   // A finished daily game that was not recorded (page closed too early) is sent again.
-  if (isArcade(current)) { startRun(claimOf(current) !== undefined); finish(); }
+  if (isArcade(current)) { startRun(!today(current).left); finish(); }
 }

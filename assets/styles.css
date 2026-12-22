@@ -208,6 +208,7 @@ code { font-family: var(--f-mono); }
 .sec-head code { font-size: 12px; color: var(--muted); }
 .muted-sm { font-size: 14px; color: var(--muted); }
 .muted-sm b { color: var(--ink); }
+.purse { display: flex; align-items: center; gap: 6px; }
 .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: var(--r-pill); }
 .seg button { height: 36px; padding: 0 16px; border-radius: var(--r-pill); font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .seg button.on { background: var(--ink); color: var(--bg); }
@@ -561,8 +562,6 @@ code { font-family: var(--f-mono); }
 @media (min-width: 640px) { .game { min-height: 423px; } }
 .g-body { flex: 1; display: flex; flex-direction: column; padding: 20px 20px 17px; }
 .g-body h2 { font-family: var(--f-display); font-size: 30px; font-weight: 800; line-height: 36px; letter-spacing: -0.03em; }
-.g-status { margin-top: 4px; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; line-height: 20px; }
-.g-status.ok { color: var(--green-dark); }
 .g-desc { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--muted); }
 .g-note { margin-top: 16px; font-size: 14px; line-height: 20px; }
 .g-foot { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 12px; }
@@ -823,7 +822,6 @@ code { font-family: var(--f-mono); }
 
 @media (max-width: 639px) {
   .g-body { padding: 21px 20px 19px; }
-  .g-status { margin-top: 5px; }
   .g-desc { margin-top: 10px; }
   .g-foot { padding-top: 18px; }
 }

@@ -1,4 +1,4 @@
-import { arcadeClaim, arcadeSeed, isArcade, judge } from './arcade.js';
+import { arcadeClaim, arcadeCount, arcadeDay, arcadeSeed, isArcade, judge } from './arcade.js';
 import { chromeId, recycleRewards,                      } from './catalog.js';
 import { actFlip } from './flip.js';
 import { quests,             } from './game.js';
@@ -134,14 +134,18 @@ export function actProgress(
     return [];
   }
   if (!isArcade(command.id)) throw Error('Jeu indisponible.');
-  const claim = arcadeClaim(command.id, player.daily.date);
-  if (Object.hasOwn(claims, claim)) throw Error('La partie du jour est déjà jouée.');
-  const seed = arcadeSeed(command.id, player.id, player.daily.date);
+  const { won, left, round } = arcadeDay(command.id, player);
+  if (!left) throw Error('Tu as déjà gagné toutes les pièces du jour à ce jeu.');
+  const seed = arcadeSeed(command.id, player.id, player.daily.date, round);
   const verdict = judge(command.id, seed, command.moves, book);
   if (!verdict.finished) throw Error('La partie n’est pas terminée, ou le jour a changé.');
-  grant(claim, verdict.coins);
+  // The claim holds the total of the day, which never goes over the cap.
+  const coins = Math.min(left, verdict.coins);
+  claims[arcadeClaim(command.id, player.daily.date)] = won + coins;
+  player.coins += coins;
+  player.daily.counts[arcadeCount(command.id)] = round + 1;
   player.daily.counts.arcade = (player.daily.counts.arcade ?? 0) + 1;
-  afterArcade(player, command.id, command.moves, verdict.won, seed);
+  afterArcade(player, command.id, command.moves, verdict.won, seed, won > 0);
   if (verdict.won) player.wins++;
   return [verdict.won ? 'won' : 'lost'];
 }

@@ -164,7 +164,6 @@ input[type="number"], .panel-form input[type="text"], .lot, .combo > i, .duel-pa
 .game .art { background: var(--gm) radial-gradient(#ffffff2b 1px, #0000 1px) 0 0 / 12px 12px; }
 .art-combo > i, .art-combo > i:last-child { background: #fff; color: #161719; border-color: #111; box-shadow: 3px 3px 0 #111; } .art-combo > i:last-child { background: #ffd60a; }
 .art-conn > i { border: 2px solid #111; } .c-grid i { border: 2px solid #111; background: #b9cdfd; } .art-duels > i { box-shadow: 3px 3px 0 #111; } .gm-quiz .d-l { background: #fff; color: #d81f6e; }
-.game .g-status.ok { color: #4ade80; }
 .play-head { padding: 24px 26px; border-radius: var(--r-24); background: var(--gm) radial-gradient(#ffffff2b 1px, #0000 1px) 0 0 / 12px 12px; } .play-head .lead { color: #fff; } .play-head + .muted-sm { margin-top: 12px; }
 .gm-duel .play-head, .gm-duel .play-head .lead { color: #161719; }
 .play .btn-green-sm:not(:disabled) { background: var(--gm); color: #fff; } .play.gm-duel .btn-green-sm:not(:disabled) { color: #161719; } .play .prog i { background: var(--gm); }

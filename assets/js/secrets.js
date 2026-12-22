@@ -581,8 +581,8 @@ export function actSecret(player        , command                               
 function isPerfect(seed        , moves         , book      ) {
   return Array.isArray(moves) && moves.length === 4 && judge('connexions', seed, moves, book).won;
 }
-/** The daily games: Connexions without a mistake reveals ECW, a good Memory the briefcase, Catchdle in four tries the giant's casket, three wins in a day the Slammys, a perfect Quiz the Harts, Les Voisins the Breaking Point. */
-export function afterArcade(player        , id        , moves         , won         , seed = '') {
+/** The daily games: Connexions without a mistake reveals ECW, a good Memory the briefcase, Catchdle in four tries the giant's casket, three different games won in a day the Slammys, a perfect Quiz the Harts, Les Voisins the Breaking Point. `again`: this game was already won today, so it does not count twice in the wins of the day. */
+export function afterArcade(player        , id        , moves         , won         , seed = '', again = false) {
   const count = Array.isArray(moves) ? moves.length : Infinity;
   if (id === 'connexions' && won && count === 4) find(player, 'ecw');
   if (id === 'memory' && won && count <= 24) find(player, 'briefcase');
@@ -591,8 +591,8 @@ export function afterArcade(player        , id        , moves         , won     
   if (id === 'voisins' && won) find(player, '2010-breaking');
   // The five games of the day, all finished: the one just played has its claim already.
   if (openGames.every(game => Object.hasOwn(player.claims ?? {}, arcadeClaim(game, player.daily.date)))) find(player, '2011-team');
-  laterArcade(player, id, count, won);
-  if (!won) return;
+  laterArcade(player, id, count, won, again);
+  if (!won || again) return;
   const road = roadOf(player);
   const { date } = player.daily;
   road.dayWins = road.dayWins?.date === date ? { date, count: road.dayWins.count + 1 } : { date, count: 1 };
@@ -676,11 +676,11 @@ function laterOpen(player        , packs          , now        , book       ) {
   state.lastOpen = now;
   fire(player, 'open', { packs, now, lastOpen, book });
 }
-function laterArcade(player        , game        , moves        , won         ) {
+function laterArcade(player        , game        , moves        , won         , again         ) {
   if (!waiting(player)) return;
   const day = dayOf(player);
   if (won) {
-    day.wins++;
+    if (!again) day.wins++;
     if (!day.won.includes(game)) day.won.push(game);
     bump(player, 'win');
     if (game === 'quiz' || game === 'catchdle') bump(player, game);

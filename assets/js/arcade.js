@@ -22,7 +22,23 @@ export const openGames                      = ['catchdle', 'connexions', 'quiz',
 export const isArcade = (id         )                 => openGames.includes(id            );
 export const movesPrize = (id                      , moves        ) => arcadeGames[id].prizes.find(([most]) => moves <= most) [1];
 export const arcadeClaim = (id          , day        ) => `arcade:${id}:${day}`;
-export const arcadeSeed = (id          , player        , day        ) => `${player}:${day}:${id}`;
+/** Each paid game of the day has its own puzzle. The first one keeps the seed it had when there was only one. */
+export const arcadeSeed = (id          , player        , day        , round = 0) => `${player}:${day}:${id}${round ? ':' + round : ''}`;
+/** The most coins a game gives in a day: its best prize. Reaching it in several games is allowed. */
+export const arcadeCap = (id          ) => {
+  const game = arcadeGames[id];
+  return 'prizes' in game ? game.prizes[0][1] : game.coins;
+};
+export const arcadeCount = (id          ) => `arcade:${id}`;
+                                                                                                           
+/** Where a player stands today: the coins won, what is left, and the number of paid games already played. */
+export function arcadeDay(id          , { claims, daily }        ) {
+  const claim = claims?.[arcadeClaim(id, daily.date)];
+  const cap = arcadeCap(id);
+  const won = claim ?? 0;
+  // A claim without a count comes from the days with a single paid game.
+  return { won, cap, left: Math.max(0, cap - won), round: daily.counts[arcadeCount(id)] ?? (claim === undefined ? 0 : 1) };
+}
 
 // --- Catchdle: find one card ---
 

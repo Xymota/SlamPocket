@@ -2,7 +2,6 @@
 :root { --bg: #161719; --bg-glass: #161719f2; --ink: #ffffff; --muted: #a6a8ad; --soft: #2a2b2f; --line: #55575d; --white: #1c1d20; --green: #ffffff; --green-dark: #ffffff; --red: #ffffff; --pink: #2a2b2f; --black: #161719; --yellow: #ffffff; --yellow-2: #ffffff; --slam: #e4002b;
   --sh-2: none; --sh-3: none; --sh-4: none; color-scheme: dark; }
 .logo-text .l-r, .logo-text .l-o, .logo-text .l-g { color: var(--slam); }
-.logo svg rect { fill: var(--bg); stroke: #fff; } .logo svg path { fill: #fff; stroke: none; }
 .h-home .rainbow { background: none; color: inherit; }
 .coin circle { fill: none; stroke: currentColor; }
 .setlogo g { fill: #fff; stroke: none; }

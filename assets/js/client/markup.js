@@ -39,9 +39,13 @@ export const belt = (won, size = 220, name = 'WWE Championship') => `<svg class=
   <svg x="94" y="24" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS.crown}</svg>
   <path class="plate-band" d="M50 69h120v18H50z"/><text x="110" y="82" text-anchor="middle" textLength="108" lengthAdjust="spacingAndGlyphs">${esc(name)}</text></svg>`;
 
-/** Brand mark: a little pocket with a card peeking out. */
-export const brandMark = (size = 36) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="3" width="14" height="18" rx="2.5" fill="#c8283c" stroke="#102033" stroke-width="2" transform="rotate(12 20 12)"/><rect x="8" y="5" width="14" height="18" rx="2.5" fill="#38bdf8" stroke="#102033" stroke-width="2" transform="rotate(-8 15 14)"/><path d="M14.6 8.5l1.3 2.7 3 .4-2.2 2.1.6 3-2.7-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fff" stroke="#102033" stroke-width="1.1" stroke-linejoin="round"/><rect x="4" y="18" width="26" height="16" rx="4" fill="#ffd34d" stroke="#102033" stroke-width="2"/></svg>`;
+/** The SP monogram: the initials of the title font (Anton, slanted), drawn as outlines so it needs no font. */
+const MONOGRAM = '<path d="M30.01 55 39.21 9H51.36Q55.18 9 57.07 10.7Q58.97 12.4 59.31 15.53Q59.65 18.67 58.78 23.01Q57.94 27.19 56.51 30.29Q55.08 33.39 52.67 35.08Q50.25 36.78 46.43 36.78H42.7L39.05 55ZM44.35 28.52H44.87Q47.43 28.52 48.29 27.09Q49.16 25.65 49.72 22.85Q50.24 20.24 49.96 18.81Q49.68 17.39 47.59 17.39H46.57Z" fill="#fff"/><path d="M17.88 55.42Q11.58 55.42 9.42 52.28Q7.27 49.15 8.64 42.3L9.54 37.8H18.63L17.48 43.55Q17.16 45.15 17.47 46.05Q17.77 46.95 18.97 46.95Q20.23 46.95 20.86 46.22Q21.49 45.49 21.82 43.81Q22.24 41.7 22.11 40.27Q21.98 38.85 21.2 37.55Q20.43 36.26 18.95 34.54L15.6 30.61Q11.85 26.25 12.97 20.63Q14.15 14.75 17.5 11.67Q20.84 8.58 26.02 8.58Q32.34 8.58 34.32 11.95Q36.3 15.33 34.93 22.2H25.57L26.2 19.04Q26.39 18.1 25.96 17.57Q25.53 17.05 24.61 17.05Q23.52 17.05 22.88 17.66Q22.25 18.28 22.06 19.25Q21.86 20.21 22.16 21.34Q22.46 22.46 23.71 23.92L27.99 29.02Q29.29 30.54 30.28 32.22Q31.28 33.91 31.64 36.14Q32 38.38 31.36 41.59Q30.06 48.07 26.94 51.75Q23.81 55.42 17.88 55.42Z" fill="#e4002b" stroke="#161719" stroke-width="4" paint-order="stroke"/>';
+/** The monogram alone, for the dark header. */
+export const brandMark = (height = 32) =>
+  `<svg width="${Math.round(height * 52 / 48)}" height="${height}" viewBox="8 8 52 48" aria-hidden="true">${MONOGRAM}</svg>`;
+/** The monogram on a dark tile, readable on light and dark browser tabs. */
+export const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#161719"/>${MONOGRAM}</svg>`;
 
 const PALETTE = [
   '#c8283c', '#102033', '#2346ff', '#7c3aed', '#0f9d58', '#e11d74', '#d97706', '#0ea5e9',

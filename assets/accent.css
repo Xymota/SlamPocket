@@ -103,3 +103,16 @@ button.card-hard:hover, a.card-hard:hover, .set-card:hover { border-color: #fff;
 
 /* ===== Market ===== */
 .lot { border-color: var(--edge); } .lot:hover { border-color: #fff; }
+
+/* ===== Title font: Anton, slanted, in capitals, like a pay-per-view poster (SIL OFL, src/fonts) ===== */
+@font-face { font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap; src: url(./fonts/anton-latin-400-normal.woff2) format("woff2"); }
+:root { --f-catch: "Anton", "Impact", "Arial Narrow", sans-serif; }
+.logo-text, .h-page, .h-home, .tour .h-tour, .sec-head h2, .h2-big, .ring-head h2, .rumble > h2, .g-body h2, .tc-head h2, .modal-head h2, .play-head h1, .play-head h2 {
+  font-family: var(--f-catch); font-weight: 400; font-style: italic; font-synthesis: style; text-transform: uppercase; letter-spacing: .01em; }
+.logo-text { font-size: 30px; letter-spacing: .02em; }
+.h-page { font-size: 44px; line-height: 1.02; } @media (min-width: 640px) { .h-page { font-size: 72px; } }
+.h-home { font-size: clamp(38px, calc(24px + 4.6vw), 84px); line-height: 1; }
+.tour .h-tour { font-size: clamp(40px, 6.2vw, 84px); line-height: 1; }
+.sec-head h2, .h2-big { letter-spacing: .02em; }
+.ring-head h2, .rumble > h2 { font-size: clamp(40px, 5.6vw, 64px); }
+@media (max-width: 639px) { .tour .h-tour { font-size: min(44px, 11vw); white-space: normal; } }

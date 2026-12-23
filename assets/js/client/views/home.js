@@ -9,7 +9,12 @@ import { noSpoiler, pinned } from '../preferences.js';
 import { play, soundOn, toggleSound } from '../sound.js';
 
 const editionKey = 'slampocket-edition';
-let chosen = new URLSearchParams(location.search).get('edition') ?? localStorage.getItem(editionKey);
+// The last booster shown is kept in this browser, whether it comes from the list or from a link such as « Viser… ».
+const linked = new URLSearchParams(location.search).get('edition');
+if (book.editions.some(edition => edition.id === linked)) localStorage.setItem(editionKey, linked);
+// Once read, the link leaves the address: a reload must not undo a later choice.
+if (linked !== null) history.replaceState(null, '', location.pathname);
+let chosen = localStorage.getItem(editionKey);
 let packs = 1;
 let opening = false;
 

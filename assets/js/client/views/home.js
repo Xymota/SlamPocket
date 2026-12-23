@@ -1,8 +1,8 @@
-import { compareRarity, editionOdds, hasStars, ordinaryWeight, premiumCost, slotChances, slotOdds } from '../../catalog.js';
+import { compareReveal, editionOdds, hasStars, ordinaryWeight, premiumCost, slotChances, slotOdds } from '../../catalog.js';
 import { energyInterval, maxEnergy, maxPacks, quests, totalEnergy } from '../../game.js';
 import { arcadeClaim, openGames } from '../../arcade.js';
 import { book } from '../api.js';
-import { cardFace, cardInfo, cardTitle, editionColor, openDialog, owned, rarityTag, send, state } from '../core.js';
+import { cardFace, cardInfo, cardTitle, editionColor, holdNews, openDialog, owned, rarityTag, releaseNews, send, state } from '../core.js';
 import { battery, boosterPhoto, coin, countdown, editionPicture, esc, icon, setLogo } from '../markup.js';
 import { pinnedMission } from '../missions.js';
 import { noSpoiler, pinned } from '../preferences.js';
@@ -111,12 +111,14 @@ async function open(count) {
   if (opening || !affordable(edition) || document.querySelector('dialog[open]')) return;
   opening = true;
   const known = new Set(Object.keys(state.game.player.cards));
+  // Quests and counters wait for the end of the opening.
+  holdNews();
   const data = await send({ type: 'open', edition: edition.id, packs: count });
   opening = false;
-  if (!data) return;
+  if (!data) { releaseNews(); return; }
   const cards = data.result.map(id => { const fresh = !known.has(id); known.add(id); return { id, fresh }; });
   // Common cards in front, the rarest ones at the back of the stack.
-  reveal(edition, count, cards.sort((a, b) => compareRarity(cardInfo(a.id), cardInfo(b.id))));
+  reveal(edition, count, cards.sort((a, b) => compareReveal(cardInfo(a.id), cardInfo(b.id))));
 }
 
 const swipeDistance = 60;
@@ -193,7 +195,7 @@ function reveal(edition, count, cards) {
     redraw();
   }
   const view = openDialog({
-    title, body: body(), cls: 'booster-reveal opening-stage', actions: {
+    title, body: body(), cls: 'booster-reveal opening-stage', onClose: releaseNews, actions: {
       next,
       showAll() { step = 'summary'; redraw(); },
     },

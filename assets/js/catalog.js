@@ -102,6 +102,8 @@ export function slotChances(slot        , edition         , cards        )      
 
 /** Positive when the first card is the rarer one. Cards with stars compare their real chance to fall. */
 export const compareRarity = (a      , b      ) => (a.rate && b.rate && a.edition === b.edition ? Math.sign(b.rate - a.rate) : level(a) - level(b));
+/** Order of the cards in an opened booster, the rarest last: the rarity first, then the real chance to fall. A category with few cards must not pass before a rarer one. */
+export const compareReveal = (a      , b      ) => level(a) - level(b) || compareRarity(a, b);
 
 /** Draws one booster of different cards. */
 export function drawBooster(edition         , cards        , random              )         {

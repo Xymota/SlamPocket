@@ -17,8 +17,19 @@ export function setGame(data) {
   const known = state.game?.player.road?.secrets;
   const found = state.game ? secrets.filter(({ id }) => data.player.road?.secrets?.[id] && !known?.[id]) : [];
   state.game = data;
-  if (changed) for (const listener of listeners) listener();
-  for (const { name } of found) toast(`Secret découvert : ${name}. Va voir la page Arènes.`);
+  if (changed) tell(() => { for (const listener of listeners) listener(); });
+  for (const { name } of found) tell(() => toast(`Secret découvert : ${name}. Va voir la page Arènes.`));
+}
+
+let held;
+const tell = news => { if (held) held.push(news); else news(); };
+/** While a booster is opened, the page keeps still: quests, counters and notices would give its cards away. */
+export const holdNews = () => { held ??= []; };
+/** Shows everything that happened since `holdNews`. */
+export function releaseNews() {
+  const news = held ?? [];
+  held = undefined;
+  for (const show of news) show();
 }
 
 /** Sends a command. Returns the reply, or undefined when the rules refuse it. */

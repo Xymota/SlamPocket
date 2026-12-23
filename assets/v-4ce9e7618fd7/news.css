@@ -1,0 +1,29 @@
+/* The notifications: the windows that slide in under the header, and the list of the bell. Loaded last. */
+
+.news { position: fixed; z-index: 85; top: 76px; right: 16px; display: grid; gap: 10px; width: 360px; pointer-events: none; }
+.news-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 10px; padding: 14px 40px 14px 14px; color: #fff; background: #1c1d20; border: 2px solid var(--edge); border-radius: 14px; box-shadow: 0 10px 28px #000a; pointer-events: auto; animation: news-in .32s cubic-bezier(.2, 1.2, .4, 1) both; }
+.news-item:hover { border-color: #fff; }
+.news-item .notif-x { display: flex; right: 8px; top: 10px; }
+.news-item > .btn-green-sm { margin-left: 48px; }
+.news-more { justify-items: center; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+@keyframes news-in { from { opacity: 0; transform: translateX(32px); } }
+/* An open menu of the header stays in front. */
+body:has(.pop:not([hidden])) .news { visibility: hidden; }
+
+/* One line: its picture, its title, its text. Red when something waits, yellow when it is won or received. */
+.news-item > a, .notif-list li > a { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; color: inherit; text-decoration: none; }
+.news-ic { display: grid; place-items: center; width: 36px; height: 36px; color: #fff; background: var(--slam); border-radius: 10px; }
+.got .news-ic { color: #161719; background: #ffd34d; }
+.news-txt { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.news-txt b { font-size: 15px; font-weight: 700; line-height: 1.3; } .news-txt span { color: #b9bbc0; font-size: 14px; line-height: 1.35; }
+
+/* The bell */
+.notif-list li { display: grid; justify-items: start; gap: 8px; padding: 0 32px 16px 0; }
+.notif-list li > a:hover { text-decoration: none; } .notif-list li > a:hover b { text-decoration: underline; }
+.notif-list .news-ic, .notif-list .news-txt b { color: #fff; } .notif-list .news-txt span { color: #b9bbc0; font-size: 14px; }
+.notif-list .btn-green-sm { margin-left: 48px; }
+.notif-list .notif-sub { padding: 14px 0 12px; justify-self: stretch; color: var(--muted); border-top: 1px solid var(--edge); font-size: 13px; font-weight: 600; } .notif-list .notif-sub:first-child { padding-top: 0; border-top: 0; }
+.notif-list .past { padding-right: 0; } .notif-list .past .news-txt b { color: #dfe0e3; } .notif-list .past .news-ic { color: #c9cbd0; background: #2a2b2f; } .notif-list time { margin: -4px 0 0 48px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 1023px) { .news { top: 72px; left: 12px; right: 12px; width: auto; max-width: 420px; margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .news-item { animation: none; } }

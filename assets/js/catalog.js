@@ -100,6 +100,15 @@ export function slotChances(slot        , edition         , cards        )      
   return [...ordinary(100 - Object.values(surprise).reduce((sum, chance) => sum + chance, 0)), ...bySeries(surprise)];
 }
 
+/** For each rarity of an edition, the chance to find at least one card of it in a booster, from 0 to 1. */
+export function boosterChances(edition         , cards        )                                                      {
+  const slots = Array.from({ length: edition.packSize }, (_, slot) => slotChances(slot, edition, cards));
+  return rarities.map(rarity => ({
+    rarity, count: cards.filter(card => card.rarity === rarity).length,
+    chance: 1 - slots.reduce((none, slot) => none * (1 - slot.reduce((sum, [card, chance]) => sum + (card.rarity === rarity ? chance : 0), 0) / 100), 1),
+  })).filter(({ count }) => count);
+}
+
 /** Positive when the first card is the rarer one. Cards with stars compare their real chance to fall. */
 export const compareRarity = (a      , b      ) => (a.rate && b.rate && a.edition === b.edition ? Math.sign(b.rate - a.rate) : level(a) - level(b));
 /** Order of the cards in an opened booster, the rarest last: the rarity first, then the real chance to fall. A category with few cards must not pass before a rarer one. */

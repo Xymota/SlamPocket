@@ -1,3 +1,4 @@
+import { helpLine } from '../aide.js';
 import { book, isLocal } from '../api.js';
 import { cardFace, cardInfo, cardTitle, editionOf, fullTitle, owned, playerName, send, spare, state } from '../core.js';
 import { coin, countdown, esc, icon } from '../markup.js';
@@ -36,7 +37,7 @@ export function render() {
   const mine = auctions.filter(auction => auction.seller === player.id || auction.bidder === player.id).sort((a, b) => Number(Boolean(a.closed)) - Number(Boolean(b.closed)) || b.ends - a.ends).slice(0, 30);
   const lists = { lots: [lots, 'Aucune vente en cours. Les lots arrivent quand un joueur vend un doublon.'], miens: [mine, 'Tu n’as encore rien vendu ni misé.'] };
   const tabs = [['lots', `En vente (${lots.length})`], ['miens', 'Mes ventes et offres'], ['vendre', 'Vendre']];
-  return `<div class="page-col"><h1 class="h-page">Marché</h1><p class="lead">Mise sur les cartes qui te manquent, vends tes doublons.</p>${isLocal() ? '<p class="muted">Pour l’instant, tu achètes et tu vends contre le robot d’entraînement.</p>' : ''}
+  return `<div class="page-col"><h1 class="h-page">Marché</h1><p class="lead">Mise sur les cartes qui te manquent, vends tes doublons.</p>${isLocal() ? '<p class="muted">Pour l’instant, tu achètes et tu vends contre le robot d’entraînement.</p>' : ''}${helpLine('marche')}
     <div class="tab-scroll" data-scroll="tabs"><div class="seg" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" data-act="tab" data-id="${id}" class="${tab === id ? 'on' : ''}" aria-selected="${tab === id}">${label}</button>`).join('')}</div></div>
     <div class="results">${tab === 'vendre' ? sell() : lists[tab][0].length ? `<div class="lots">${lists[tab][0].map(lot).join('')}</div>` : `<p class="empty">${lists[tab][1]}</p>`}</div></div>`;
 }

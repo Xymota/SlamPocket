@@ -1,5 +1,6 @@
 // Memory and Les Voisins: two games of cards on a grid, paid by the number of moves.
 import { arcadeGames, borders, memoryBoard, memoryState, movesPrize, shareTag, voisinsBoard, voisinsState } from '../../arcade.js';
+import { backOf } from '../../profile.js';
 import { book } from '../api.js';
 import { state } from '../core.js';
 import { cardBack, coin, esc, icon } from '../markup.js';
@@ -44,12 +45,13 @@ export function memoryView(run, done) {
   const board = memoryBoard(seed, book);
   const { found, open, missed } = memoryState(board, moves);
   const visible = new Set([...found, ...(open === undefined ? [] : [open]), ...(turned === undefined ? [] : missed)]);
+  const back = cardBack(backOf(state.game.player));
   const last = turned === moves.length ? moves.at(-1) : undefined;
   return `${scores('memory', run, ['Paires', `${found.size / 2}<i>/${board.length / 2}</i>`], done)}
     <div class="memory">${board.map((card, index) => {
     const face = visible.has(index);
     const name = face ? `${esc(card.subject)}${found.has(index) ? ', paire trouvée' : ''}` : 'cachée';
-    return `<button type="button" id="mem-${index}" data-act="turn" data-id="${index}" class="${found.has(index) ? 'pair' : ''} ${index === last ? 'turned' : ''} ${face && !found.has(index) && missed.includes(index) ? 'miss' : ''}" aria-label="Carte ${index + 1} : ${name}" ${found.has(index) ? 'aria-disabled="true"' : ''}>${face ? picture(card) : cardBack()}</button>`;
+    return `<button type="button" id="mem-${index}" data-act="turn" data-id="${index}" class="${found.has(index) ? 'pair' : ''} ${index === last ? 'turned' : ''} ${face && !found.has(index) && missed.includes(index) ? 'miss' : ''}" aria-label="Carte ${index + 1} : ${name}" ${found.has(index) ? 'aria-disabled="true"' : ''}>${face ? picture(card) : back}</button>`;
   }).join('')}</div>
     ${done ? '' : '<p class="muted">Chaque carte retournée compte pour un coup. Retrouve les huit paires.</p>'}`;
 }

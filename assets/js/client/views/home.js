@@ -1,6 +1,8 @@
-import { compareReveal, editionOdds, hasStars, ordinaryWeight, premiumCost, slotChances, slotOdds } from '../../catalog.js';
-import { energyInterval, maxEnergy, maxPacks, quests, totalEnergy } from '../../game.js';
+import { boosterChances, compareReveal, editionOdds, hasStars, ordinaryWeight, premiumCost, rarities, slotChances, slotOdds } from '../../catalog.js';
+import { dayEnd, energyInterval, energyPrices, energyShop, maxEnergy, maxPacks, quests, totalEnergy } from '../../game.js';
 import { arcadeClaim, openGames } from '../../arcade.js';
+import { maxBonus } from '../../road.js';
+import { energyHelp, hour, number } from '../aide.js';
 import { book } from '../api.js';
 import { cardFace, cardInfo, cardTitle, editionColor, holdNews, openDialog, owned, rarityTag, releaseNews, send, state } from '../core.js';
 import { battery, boosterPhoto, coin, countdown, editionPicture, esc, icon, setLogo } from '../markup.js';
@@ -38,23 +40,27 @@ function pack(edition) {
     <span class="pack-back b3"></span><span class="pack-back b2"></span><span class="pack-back b1"></span>
     <span class="pack-front"><span class="pack-frame"></span>${emblem}</span>
     <span class="pack-label"><span class="pack-label-window">${setLogo(edition.name, 150, 44)}</span>
-      <span class="pack-label-row"><span>${edition.packSize} CARTES</span><span>SLAMPOCKET</span></span><span class="pack-barcode"></span></span>
+      <span class="pack-label-row"><span>${edition.packSize} CARTES</span><span>BOOSTERMANIA</span></span><span class="pack-barcode"></span></span>
   </button></div>`;
 }
 
 function energy(compact) {
   const { player } = state.game;
-  const bonus = totalEnergy(player) - player.energy;
+  const total = totalEnergy(player);
+  const bonus = total - player.energy;
   const full = player.energy >= maxEnergy;
   const next = player.tick + energyInterval;
   const end = next + (maxEnergy - player.energy - 1) * energyInterval;
-  const bars = Array.from({ length: maxEnergy }, (_, index) => `<span class="bar ${index < player.energy ? 'full' : ''}"></span>`).join('');
-  return `<p class="en-top">${compact ? '' : battery(28)}<span class="en-big">${player.energy}</span><span class="en-of">/ ${maxEnergy} d'énergie${bonus ? ` <b>+ ${bonus} bonus</b>` : ''}</span>
-      ${compact ? `<button type="button" class="btn-plus" data-act="recharge" aria-label="Recharger">${icon('plus', 14, '', 3)}</button>`
-    : `<button type="button" class="btn-buy" data-act="recharge">${icon('plus', 14, '', 3)}Recharger</button>`}
+  // The segment that recharges fills up on its own until the next energy.
+  const elapsed = Math.max(0, Math.min(energyInterval, Date.now() - player.tick));
+  const charge = `<i style="width:${elapsed / energyInterval * 100}%;animation-duration:${energyInterval}ms;animation-delay:-${elapsed}ms"></i>`;
+  const bars = Array.from({ length: maxEnergy }, (_, index) => `<span class="bar ${index < player.energy ? 'full' : index < total ? 'bonus' : 'lacking'}">${index === player.energy ? charge : ''}</span>`).join('');
+  return `<p class="en-top">${compact ? '' : battery(28)}<span class="en-big">${total}</span><span class="en-of">/ ${maxEnergy} d'énergie</span>${bonus ? `<span class="en-bonus">dont ${bonus} en bonus</span>` : ''}
+      ${compact ? `<button type="button" class="btn-plus" data-act="recharge" aria-label="Acheter de l’énergie">${icon('plus', 14, '', 3)}</button>`
+    : `<button type="button" class="btn-buy" data-act="recharge">${icon('plus', 14, '', 3)}Acheter</button>`}
       <span class="en-next">${full ? 'Réserve pleine' : '+1 dans ' + countdown(next)}</span></p>
-    <div class="ebars">${bars}</div>
-    <p class="en-full">${full ? 'Ouvre un booster pour relancer la recharge' : `Pleine à <b>${new Date(end).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b>`}</p>`;
+    <div class="ebars" role="img" aria-label="${player.energy} sur ${maxEnergy} dans la réserve${bonus ? `, ${bonus} en bonus` : ''}">${bars}</div>
+    <div class="en-foot"><button type="button" class="ul-link" data-help="energie">Comment ça marche</button><p class="en-full">${full ? 'Ouvre un booster pour relancer la recharge' : `Pleine à <b>${hour(end)}</b>, dans ${countdown(end)}`}</p></div>`;
 }
 
 function daily() {
@@ -62,20 +68,22 @@ function daily() {
   const done = quests.filter(quest => player.daily.claimed.includes(quest.id)).length;
   const played = openGames.filter(id => Object.hasOwn(player.claims, arcadeClaim(id, player.daily.date))).length;
   return `<div class="event-card card-hard">
-    <p class="ev-title"><span class="zap-badge">${icon('zap', 16)}</span><strong>Programme du jour</strong><span>encore ${countdown(Date.parse(player.daily.date + 'T00:00:00Z') + 86_400_000)}</span></p>
+    <p class="ev-title"><span class="zap-badge">${icon('zap', 16)}</span><strong>Programme du jour</strong><span>encore ${countdown(dayEnd(player))}</span></p>
     <p class="ev-line"><a class="ul-link" href="objectifs">${done}/${quests.length} quêtes récupérées</a> &nbsp; <a class="ul-link" href="jeux">${played}/${openGames.length} jeux joués</a></p>
-    <p class="ev-muted">Les quêtes et les jeux rapportent des pièces, qui rechargent ton énergie.</p>
+    <p class="ev-muted">Les quêtes et les jeux rapportent des pièces, qui achètent de l’énergie bonus.</p>
   </div>`;
 }
 
 function controls(edition) {
   const most = affordable(edition);
   packs = Math.max(1, Math.min(packs, most || 1));
+  const { player } = state.game;
+  const missing = edition.energyCost - totalEnergy(player);
   return `<div class="open-row">
-      <button type="button" class="btn-open" data-act="open" ${most ? '' : 'disabled'}>Ouvrir${packs > 1 ? ' ' + packs : ''} <kbd>Espace</kbd></button>
+      <button type="button" class="btn-open" data-act="open" ${most ? '' : 'disabled'}>Ouvrir${packs > 1 ? ' ' + packs : ''} <span class="open-cost">−${packs * edition.energyCost}${battery(14)}</span></button>
       <button type="button" class="btn-all" data-act="openAll" ${most > 1 ? '' : 'disabled'}>Tout ouvrir (${most})</button>
     </div>
-    ${most ? '' : `<p class="ev-muted">Il te faut ${edition.energyCost} d'énergie. Attends la recharge, ou achète-la avec tes pièces.</p>`}
+    ${most ? '' : `<p class="ev-muted">Il te manque ${missing} d'énergie. Tu pourras l’ouvrir dans ${countdown(player.tick + missing * energyInterval)}, ou plus tôt en achetant de l’énergie.</p>`}
     <label class="pack-count">Boosters à ouvrir <select data-input="packs" class="pill-select">${Array.from({ length: Math.max(1, most) }, (_, index) => `<option ${index + 1 === packs ? 'selected' : ''}>${index + 1}</option>`).join('')}</select></label>`;
 }
 
@@ -234,28 +242,66 @@ function reveal(edition, count, cards) {
   dialog.querySelector('[data-act="next"]').focus();
 }
 
-const percent = value => value.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
-const oddsList = rows => `<ul class="plain-list">${rows.map(([label, weight]) => `<li><span>${label}</span><b>${percent(weight)}</b></li>`).join('')}</ul>`;
-/** Editions with stars: the category first, then the stars. */
-function starRates(edition) {
-  const last = edition.packSize - 1;
-  const bySeries = slot => [...Map.groupBy(slotChances(slot, edition, cardsOf(edition)), ([card]) => card.series)]
-    .map(([series, list]) => [series, list.reduce((sum, [, chance]) => sum + chance, 0)]);
-  const surprise = bySeries(last);
-  const ordinary = surprise.filter(([series]) => ordinaryWeight(edition, series)).reduce((sum, [, chance]) => sum + chance, 0);
-  return `<p>${edition.packSize} cartes différentes par booster, ${edition.energyCost} d'énergie.</p>
-    ${edition.special ? `<h3 class="odds-title">Une carte spéciale, toujours</h3>${oddsList(bySeries(0))}` : ''}
-    <h3 class="odds-title">${edition.special ? last - 1 : last} cartes classiques</h3>${oddsList(bySeries(1))}
-    <h3 class="odds-title">Une carte surprise</h3>${oddsList([['Une carte classique', ordinary], ...surprise.filter(([series]) => !ordinaryWeight(edition, series))])}
-    <p class="muted">Dans une catégorie, une carte 1 étoile tombe 5 fois plus souvent qu’une carte 5 étoiles ou plus. Ouvre une carte de ta collection pour voir sa chance exacte.</p>`;
+const percent = value => value.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
+/** « 1 booster sur 8 », easier to picture than a percentage. */
+function frequency(chance) {
+  if (chance >= 0.995) return 'chaque booster';
+  if (chance >= 0.95) return 'presque chaque booster';
+  if (chance > 2 / 3) return `${Math.round(chance * 10)} boosters sur 10`;
+  const every = 1 / chance;
+  return `1 booster sur ${every.toLocaleString('fr-FR', { maximumFractionDigits: every < 10 ? 1 : 0 })}`;
+}
+/** What each card of a booster can be: [how many, its name, its odds]. */
+function contents(edition) {
+  const cards = cardsOf(edition);
+  const size = edition.packSize;
+  if (!hasStars(cards)) {
+    return [[size - 2, 'carte de base', 0], [1, 'carte améliorée', size - 2], [1, edition.energyCost >= premiumCost ? 'carte chance, toujours Rare ou mieux' : 'carte chance', size - 1]]
+      .map(([count, label, slot]) => [count, label, editionOdds(cards, slotOdds(slot, edition))]);
+  }
+  const bySeries = slot => [...Map.groupBy(slotChances(slot, edition, cards), ([card]) => card.series)]
+    .map(([series, list]) => [series, list.reduce((sum, [, chance]) => sum + chance, 0)]).sort((a, b) => b[1] - a[1]);
+  const last = bySeries(size - 1);
+  const ordinary = last.filter(([series]) => ordinaryWeight(edition, series)).reduce((sum, [, chance]) => sum + chance, 0);
+  return [
+    ...(edition.special ? [[1, 'carte spéciale', bySeries(0)]] : []),
+    [size - (edition.special ? 2 : 1), 'carte classique', bySeries(1)],
+    [1, 'carte surprise', [['Carte classique', ordinary], ...last.filter(([series]) => !ordinaryWeight(edition, series))]],
+  ];
 }
 function rates(edition) {
-  if (hasStars(cardsOf(edition))) return starRates(edition);
-  const size = edition.packSize;
-  const slots = [[0, `${size - 2} cartes de base`], [size - 2, 'Une carte améliorée'], [size - 1, edition.energyCost >= premiumCost ? 'Une carte chance, toujours Rare ou mieux' : 'Une carte chance']];
-  return `<p>${size} cartes différentes par booster, ${edition.energyCost} d'énergie.</p>${slots.map(([slot, label]) => `<h3 class="odds-title">${label}</h3>
-    <ul class="plain-list">${editionOdds(cardsOf(edition), slotOdds(slot, edition)).map(([rarity, weight]) => `<li><span>${rarity}</span><b>${percent(weight)}</b></li>`).join('')}</ul>`).join('')}
-    <p class="muted">Quand une rareté n’existe pas dans l’édition, sa chance passe au niveau inférieur. À l’ouverture, les cartes sont rangées de la plus commune à la plus rare.</p>`;
+  const cards = cardsOf(edition);
+  const stars = hasStars(cards);
+  const fresh = stars ? cards.reduce((sum, card) => sum + (owned(card.id) ? 0 : card.rate), 0) : undefined;
+  const costs = book.editions.map(item => item.energyCost);
+  return `<p><b>${edition.packSize} cartes</b> par booster, toutes différentes.</p>
+    <div class="rate-tiles"><p><span>Coût</span><b>${edition.energyCost}</b> d'énergie</p>${stars ? `<p><span>Nouvelles pour toi</span><b>${fresh.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</b> en moyenne</p>` : ''}</div>
+    <p class="muted rate-note">Plus une édition est ancienne, plus son booster coûte cher : de ${Math.min(...costs)} à ${Math.max(...costs)} d'énergie.</p>
+    <ul class="rate-slots">${contents(edition).map(([count, label, odds]) => `<li><b>${count} × ${count > 1 ? label.replace(/^carte (\w+)/, 'cartes $1').replace('classique', 'classiques') : label}</b><span>${odds.map(([name, chance]) => `${esc(name)} ${percent(chance)}`).join(' · ')}</span></li>`).join('')}</ul>
+    <h3 class="odds-title">Chance d'en avoir au moins une</h3>
+    <ul class="rate-list">${boosterChances(edition, cards).reverse().map(({ rarity, count, chance }) => `<li><span class="rarity r${rarities.indexOf(rarity)}">${rarity}</span><span>${count} carte${count > 1 ? 's' : ''}</span><b>${frequency(chance)}</b></li>`).join('')}</ul>
+    <p class="muted rate-note">${stars ? 'La couleur d’une carte indique sa rareté. Dans une catégorie, une carte 1 étoile tombe 5 fois plus souvent qu’une carte 5 étoiles ou plus. Ouvre une carte de ta collection pour voir sa chance exacte.'
+    : 'Quand une rareté n’existe pas dans l’édition, sa chance passe au niveau inférieur.'} Ce sont les taux du jeu, pas ceux des vrais paquets.</p>
+    ${energyHelp()}
+    <div class="modal-foot"><button type="button" class="btn-white" data-act="close">Compris</button></div>`;
+}
+
+/** The energy sold today: what is bought, the next price, and what is missing to buy it. */
+function shop() {
+  const { player } = state.game;
+  const { bought, price } = energyShop(player);
+  const bonus = totalEnergy(player) - player.energy;
+  const end = dayEnd(player);
+  const first = energyPrices[0];
+  const problem = price === undefined ? `<b>Tes ${energyPrices.length} achats du jour sont faits.</b> Les prix repartent de ${first} pièces dans ${countdown(end)}, à ${hour(end)}.`
+    : bonus >= maxBonus ? `<b>Ton énergie bonus est au maximum.</b> Ouvre des boosters pour refaire de la place.`
+      : player.coins < price ? `<b>Il te manque ${number(price - player.coins)} pièces.</b> Le coffre, les quêtes et les jeux du jour en rapportent.` : '';
+  return `<p class="muted">Chaque achat ajoute 1 d'énergie bonus, même si ta réserve est pleine (${maxBonus} en bonus au plus). Le prix double à chaque achat de la journée, puis repart de ${first} pièces à ${hour(end)}.</p>
+    <h3 class="shop-title">Tes achats du jour</h3>
+    <ol class="shop-steps">${energyPrices.map((cost, index) => `<li class="${index < bought ? 'done' : index === bought ? 'next' : ''}">${index < bought ? icon('check', 14, '', 3) : ''}${number(cost)}${index < bought ? '<span class="sr-only"> pièces, acheté</span>' : ''}</li>`).join('')}</ol>
+    <p>Tu as <b>${number(player.coins)}</b> ${coin(16)}${bonus ? ` et <b>${bonus}</b> d'énergie bonus` : ''}.</p>
+    ${problem ? `<p class="shop-note">${problem}</p>` : ''}
+    <div class="modal-foot">${price === undefined ? '' : `<button type="button" class="btn-open" data-act="buy" ${problem ? 'disabled' : ''}>Acheter 1 d'énergie pour ${number(price)} ${coin(18)}</button>`}<button type="button" class="btn-white" data-act="close">Fermer</button></div>`;
 }
 
 export const actions = {
@@ -279,14 +325,14 @@ export const actions = {
     });
   },
   recharge() {
-    const { player } = state.game;
-    const problem = player.energy > maxEnergy - 2 ? 'Ta réserve est presque pleine : il faut deux places libres.'
-      : player.coins < 25 ? 'Il te faut 25 pièces. Les quêtes et les jeux en rapportent.' : '';
-    const { dialog } = openDialog({
-      title: 'Recharger',
-      body: `<p>25 ${coin(16)} contre 2 d'énergie. Tu as ${player.coins} pièces.</p>${problem ? `<p class="muted">${problem}</p>` : ''}
-        <div class="modal-foot"><button type="button" class="btn-open" data-act="buy" ${problem ? 'disabled' : ''}>Recharger</button></div>`,
-      actions: { buy: () => { dialog.close(); send({ type: 'recharge' }, '+2 d’énergie.'); } },
+    const view = openDialog({
+      title: 'Acheter de l’énergie', body: shop(), actions: {
+        async buy() {
+          if (!await send({ type: 'recharge' }, '+1 d’énergie bonus.')) return;
+          view.draw(shop());
+          view.dialog.querySelector('.modal-foot button:not(:disabled)').focus();
+        },
+      },
     });
   },
 };

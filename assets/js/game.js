@@ -1,11 +1,13 @@
 import { drawBooster, recycleRewards,           } from './catalog.js';
 import { cleanCode, codeClaim, codes, testTools } from './codes.js';
-import { claimOf, countCards, roadOf, won,           } from './road.js';
+import { addBonus, claimOf, countCards, maxBonus, roadOf, won,           } from './road.js';
 import { afterQuest, afterRecharge, afterRecycle, afterRename, countForSecrets } from './secrets.js';
 
 export const energyInterval = 600_000;
 export const maxEnergy = 10;
 export const maxPacks = 10;
+/** Prices of the energy bought in a day, one bonus energy each. They start again with the new day. */
+export const energyPrices = [25, 50, 100, 200, 400];
 export const quests = [
   { id: 'open', label: 'Ouvrir deux boosters', goal: 2, reward: 20 },
   { id: 'recycle', label: 'Recycler un doublon', goal: 1, reward: 15 },
@@ -22,6 +24,13 @@ export const quests = [
   
 /** Energy that can be spent: the one that recharges, then the bonus won in the arenas. */
 export const totalEnergy = (player        ) => player.energy + (player.road?.bonus ?? 0);
+/** Energy already bought today, and the price of the next one, undefined once they are all bought. */
+export function energyShop(player        ) {
+  const bought = player.daily.counts.recharge ?? 0;
+  return { bought, price: energyPrices[bought]                       };
+}
+/** When the daily counters, quests and prices start again. */
+export const dayEnd = (player        ) => Date.parse(player.daily.date + 'T00:00:00Z') + 86_400_000;
                                                                                                                                     
                                                                                                                                                  
                                                                                               
@@ -91,12 +100,17 @@ export function act(world       , player        , command         , now        ,
       countForSecrets(player, boosters, now);
       return deck;
     }
-    case 'recharge':
-      if (player.coins < 25 || player.energy > 8) throw Error('Il faut 25 pièces et deux places libres.');
-      player.coins -= 25;
-      player.energy += 2;
+    case 'recharge': {
+      const { price } = energyShop(player);
+      if (price === undefined) throw Error(`Tes ${energyPrices.length} achats du jour sont faits.`);
+      if ((player.road?.bonus ?? 0) >= maxBonus) throw Error(`Tu as déjà ${maxBonus} d’énergie bonus, le maximum.`);
+      if (player.coins < price) throw Error(`Il faut ${price} pièces.`);
+      player.coins -= price;
+      addBonus(player, 1);
+      count('recharge');
       afterRecharge(player);
       break;
+    }
     case 'recycle':
       if (!card || !hasDuplicate(player, version)) throw Error('Un doublon disponible est nécessaire.');
       addCard(player, version, -1);

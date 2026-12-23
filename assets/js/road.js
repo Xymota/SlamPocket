@@ -4,6 +4,7 @@ import {                                        } from './champions.js';
 import { roadData,                                                 } from './road-data.js';
 import { generator, shuffle } from './random.js';
                                         
+                                            
 
 // The road to WrestleMania: one road for each edition, opened one after the other.
 // Each premium live event of the year is an arena with a quiz, a card mission and the opponent's mission.
@@ -71,6 +72,8 @@ export const routes          = roadData.map((route, index) => ({
                                                   
                 
                  
+                                              
+                    
                                                       
                                                                                                                                    
                                                       

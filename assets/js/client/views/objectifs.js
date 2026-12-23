@@ -1,7 +1,9 @@
 import { quests } from '../../game.js';
 import { cena, champions } from '../../champions.js';
-import { hasBadge, routeBadges, routes } from '../../road.js';
+import { hasBadge } from '../../road.js';
 import { allGoals, cardFace, cardInfo, editionOf, openDialog, owned, send, starMarks, state } from '../core.js';
+import { helpLine } from '../aide.js';
+import { medalLines } from '../medals.js';
 import { coin, countdown, esc, icon, progressBar, reward, setLogo } from '../markup.js';
 
 let tab = new URLSearchParams(location.search).get('vue') === 'medailles' ? 'medailles' : 'quetes';
@@ -47,16 +49,7 @@ const exploits = () => {
 };
 
 function medals() {
-  const { player } = state.game;
-  const unique = Object.keys(player.cards).filter(id => owned(id)).length;
-  const badges = routes.reduce((sum, route) => sum + routeBadges(player, route), 0);
-  const lines = [
-    ['package', 'Boosters ouverts', player.opened, [1, 10, 50, 100, 250]], ['layers', 'Cartes différentes', unique, [10, 50, 200, 1000, 3000]],
-    ['recycle', 'Doublons recyclés', player.recycled, [1, 10, 50, 100]], ['gamepad-2', 'Jeux gagnés', player.wins, [1, 3, 10, 30, 100]],
-    ['trophy', 'Badges d’arène', badges, [1, 5, 13, 50, 100]],
-  ];
-  return `<div class="near-grid">${lines.map(([name, label, value, steps]) => {
-    const reached = steps.filter(step => value >= step).length;
+  return `<div class="near-grid">${medalLines(state.game.player).map(({ icon: name, label, value, steps, reached }) => {
     const next = steps[reached] ?? steps.at(-1);
     return `<div class="near-card"><span class="q-ic ${reached ? 'ok' : ''}">${icon(name, 20)}</span><span class="nc-mid"><span class="nc-name">${label}</span>
       <span class="nc-bar">${progressBar(value, next)}<code>${value}/${next}</code></span><span class="medals">${steps.map((step, index) => `<i class="${index < reached ? 'on' : ''}" title="Palier ${step}">${icon('medal', 18)}${step}</i>`).join('')}</span></span></div>`;
@@ -86,7 +79,7 @@ function questsAndGoals() {
 }
 
 export function render() {
-  return `<div class="page-col"><h1 class="h-page">Objectifs</h1><p class="lead">Trois quêtes chaque jour, et une récompense pour chaque série complétée.</p>
+  return `<div class="page-col"><h1 class="h-page">Objectifs</h1><p class="lead">Trois quêtes chaque jour, et une récompense pour chaque série complétée.</p>${helpLine('objectifs')}
     <div class="obj-tabs"><div class="seg" role="tablist">${[['quetes', 'Quêtes et collection'], ['medailles', 'Médailles']].map(([id, label]) => `<button type="button" role="tab" data-act="tab" data-id="${id}" class="${tab === id ? 'on' : ''}" aria-selected="${tab === id}">${label}</button>`).join('')}</div>
       <a class="btn-green-pill" href="tour">${icon('trophy', 16)}Badges : la route de WrestleMania${icon('arrow-right', 16)}</a></div>
     ${tab === 'medailles' ? `<section class="obj-sec">${medals()}${challenges()}</section>` : questsAndGoals()}</div>`;

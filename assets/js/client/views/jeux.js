@@ -2,6 +2,8 @@ import {
   arcadeDay, arcadeGames, arcadeSeed, comboAnswer, comboChoices, comboHints, connexionsBoard, connexionsClose, connexionsThemes, duels,
   groupKinds, isArcade, judge, openGames, rarer, ringQuiz,
 } from '../../arcade.js';
+import { backOf } from '../../profile.js';
+import { helpLine } from '../aide.js';
 import { book } from '../api.js';
 import { cardInfo, openCard, rarityTag, send, state, toast } from '../core.js';
 import { cardBack, coin, esc, icon, progressBar, quizSummary } from '../markup.js';
@@ -14,11 +16,12 @@ const art = {
   catchdle: `<div class="art art-cartodle"><div class="tiles">${'kykkyykgkyggggg'.split('').map(color => `<i class="t-${color}"></i>`).join('')}</div><div class="myst">?</div></div>`,
   connexions: '<div class="art art-conn"><i class="c-y"></i><i class="c-g"></i><div class="c-grid"><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i><i></i></div></div>',
   combo: `<div class="art art-combo">${tiles.map(name => `<i>${name}</i>`).join('')}</div>`,
-  memory: `<div class="art art-memory">${cardBack()}<i>${icon('star', 30)}</i>${cardBack()}<i>${icon('star', 30)}</i></div>`,
   voisins: `<div class="art art-voisins"><i></i><b></b><i></i><b></b><i></i></div>`,
   quiz: `<div class="art art-duels"><i class="d-l">${icon('brain', 34)}</i></div>`,
   duel: `<div class="art art-duels"><i class="d-l">${icon('star', 34)}</i><b class="vs">VS</b><i class="d-r">${icon('crown', 34)}</i></div>`,
 };
+/** Shows the back the player chose. */
+const memoryArt = () => { const back = cardBack(backOf(state.game.player)); return `<div class="art art-memory">${back}<i>${icon('star', 30)}</i>${back}<i>${icon('star', 30)}</i></div>`; };
 const games = {
   catchdle: ['Catchdle', 'Une carte mystère à retrouver en vingt essais. Chaque essai te dit ce qui colle.'],
   connexions: ['Connexions', 'Seize cartes, quatre groupes de quatre qui ont un point commun. Quatre erreurs et c’est perdu.'],
@@ -88,7 +91,7 @@ function lobbyCard(id) {
   const [name, text] = games[id];
   const { won, cap, left } = today(id);
   const best = id === 'duel' && bestStreak() ? ` Record : ${bestStreak()}.` : '';
-  return `<button type="button" class="game gm-${id}" data-act="game" data-id="${id}">${art[id]}<span class="g-body"><h2>${name}</h2><span class="g-desc">${text}${best}</span>
+  return `<button type="button" class="game gm-${id}" data-act="game" data-id="${id}">${id === 'memory' ? memoryArt() : art[id]}<span class="g-body"><h2>${name}</h2><span class="g-desc">${text}${best}</span>
     <span class="g-foot"><span class="g-earn">${coin(16)}${won}/${cap} pièces</span><span class="g-cta">${left ? 'Jouer' : 'Partie libre'} ${icon('arrow-right', 16)}</span></span></span></button>`;
 }
 
@@ -184,7 +187,7 @@ export function render() {
     if (current === 'catchdle') catchdleDrawn();
     return table();
   }
-  return `<div class="page-col"><h1 class="h-page">Salle de jeux</h1><p class="lead">Cinq jeux pour gagner des pièces chaque jour.</p>
+  return `<div class="page-col"><h1 class="h-page">Salle de jeux</h1><p class="lead">Cinq jeux pour gagner des pièces chaque jour.</p>${helpLine('jeux')}
     <div class="games">${openGames.map(lobbyCard).join('')}</div>
     <p class="fine">Rejoue à un jeu jusqu’à gagner toutes ses pièces du jour. Les parties sont ensuite libres, sans pièces. Les compteurs repartent à zéro à minuit, heure UTC.</p></div>`;
 }

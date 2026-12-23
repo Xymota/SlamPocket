@@ -4,7 +4,9 @@ import {
   portraitOf, quizLength, rerollPrice, roadOf, routeBadges, routeDone, routeOpen, routes,
 } from '../../road.js';
 import { caseFor, secretsOf, secretWon } from '../../secrets.js';
+import { helpLine } from '../aide.js';
 import { book } from '../api.js';
+import { badgeColor, roadColor } from '../colors.js';
 import { cardFace, openDialog, owned, send, state, toast } from '../core.js';
 import { badge, battery, belt, esc, icon, progressBar, quizSummary } from '../markup.js';
 import { missionRows, missionSteps } from '../missions.js';
@@ -22,17 +24,17 @@ function node(champion, index) {
   const won = hasBadge(player(), champion);
   const now = champion === currentChampion(player());
   const face = won || now ? badge(champion, won) : `<span class="medallion">${icon('lock', 24)}</span>`;
-  return `<li class="node gym ${won ? 'won' : now ? 'now' : 'todo'}" ${now ? 'aria-current="step"' : ''}><span class="gym-top"><b>Arène ${index + 1}</b></span>${face}
+  return `<li class="node gym ${won ? 'won' : now ? 'now' : 'todo'}" style="--ev:${badgeColor(champion)}" ${now ? 'aria-current="step"' : ''}><span class="gym-top"><b>Arène ${index + 1}</b></span>${face}
     <strong>${esc(champion.name)}</strong><span class="nsub">${won ? 'Badge ' + esc(champion.badge) : now ? 'À toi de jouer' : esc(champion.event)}</span></li>`;
 }
 /** A place for a bonus objective, still to be written. */
 const bonusSlot = () => `<li class="node hint shut"><span class="medallion">${icon('gift', 20)}</span><strong>Objectif bonus</strong><span class="nsub">À venir</span></li>`;
-function leagueNode(name, place, symbol, done, now, wait) {
-  return `<li class="node gym ${done ? 'won' : now ? 'now' : 'todo'}" ${now ? 'aria-current="step"' : ''}><span class="gym-top"><b>${place}</b></span><span class="medallion">${icon(done ? 'check' : symbol, 26)}</span>
+function leagueNode(cls, name, place, symbol, done, now, wait) {
+  return `<li class="node gym ${cls} ${done ? 'won' : now ? 'now' : 'todo'}" ${now ? 'aria-current="step"' : ''}><span class="gym-top"><b>${place}</b></span><span class="medallion">${icon(done ? 'check' : symbol, 26)}</span>
     <strong>${name}</strong><span class="nsub">${done ? 'Gagné' : now ? 'À toi de jouer' : wait}</span></li>`;
 }
-const councilNode = route => leagueNode('Le Conseil', esc(route.wrestlemania), 'users', councilWon(player(), route), isOpenRoute(route) && councilOpen(player()), 'Après toutes les arènes');
-const masterNode = route => leagueNode(esc(route.master.name), 'Main event', 'trophy', routeDone(player(), route), currentChampion(player()) === route.master, 'Après le Conseil');
+const councilNode = route => leagueNode('council', 'Le Conseil', esc(route.wrestlemania), 'users', councilWon(player(), route), isOpenRoute(route) && councilOpen(player()), 'Après toutes les arènes');
+const masterNode = route => leagueNode('main-event', esc(route.master.name), 'Main event', 'trophy', routeDone(player(), route), currentChampion(player()) === route.master, 'Après le Conseil');
 
 /** The arenas of a road, with a slot after each one but the last: its secrets, or an empty slot while the road has none. */
 function track(route) {
@@ -89,6 +91,7 @@ function fight(route) {
   const final = Boolean(champion.master);
   const index = route.arenas.indexOf(champion);
   const active = activeMission(player());
+  const color = final ? roadColor(route.wrestlemania) : badgeColor(champion);
   const portrait = portraitOf(book, champion);
   const head = `${portrait ? `<div class="ring-card">${cardFace(portrait.id)}</div>` : ''}
     <div class="ring-head"><p class="ring-no">${final ? `Main event de ${esc(route.wrestlemania)}` : `Arène ${index + 1}, ${esc(champion.event)}`}</p><h2>${esc(champion.name)}</h2>
@@ -96,8 +99,8 @@ function fight(route) {
       <p>${final ? 'Ceinture' : 'Badge'} en jeu : <b>${esc(final ? beltTitle(route) : champion.badge)}</b>, avec ${badgePrize(player(), champion)} d’énergie bonus.</p>
       ${active ? `<label class="setting pin"><span>Épingler mes quêtes sur la page des boosters</span><input type="checkbox" role="switch" id="pin" data-input="pin" ${pinned() ? 'checked' : ''}></label>`
     : `<p class="muted">Dès que tu entres, les cartes de tes nouveaux boosters comptent pour la mission.</p><button type="button" class="btn-open" data-act="enter">Entrer dans l’arène</button>`}</div>`;
-  return `<section class="ring-side" aria-label="Arène en cours">${head}</section>
-    ${active ? `<div class="stages">${quizStage(active.arena, champion)}${missionStage('cards', 'La mission de cartes', active)}${missionStage('champion', final ? 'Le main event' : 'L’adversaire', active)}</div>` : ''}`;
+  return `<section class="ring-side" style="--ev:${color}" aria-label="Arène en cours">${head}</section>
+    ${active ? `<div class="stages" style="--ev:${color}">${quizStage(active.arena, champion)}${missionStage('cards', 'La mission de cartes', active)}${missionStage('champion', final ? 'Le main event' : 'L’adversaire', active)}</div>` : ''}`;
 }
 
 /** The belts won, one for each road. */
@@ -114,7 +117,7 @@ function showcase() {
 const roadTabs = route => `<nav class="road-tabs" aria-label="Les routes">${routes.map(item => {
   const open = routeOpen(player(), item);
   const stars = roadOf(player()).stars?.[item.year];
-  return `<button type="button" class="chip-tab ${item === route ? "on" : ""}" data-act="road" data-id="${item.year}" ${open ? '' : 'disabled'} ${item === route ? 'aria-current="true"' : ''}>${open ? '' : icon('lock', 12)}${item.year}${stars ? ` ${'★'.repeat(stars)}` : ''}</button>`;
+  return `<button type="button" class="chip-tab ${item === route ? "on" : ""}" data-act="road" data-id="${item.year}" style="--wm:${roadColor(item.wrestlemania)}" ${open ? '' : 'disabled'} ${item === route ? 'aria-current="true"' : ''}>${open ? '' : icon('lock', 12)}${item.year}${stars ? ` ${'★'.repeat(stars)}` : ''}</button>`;
 }).join('')}</nav>`;
 
 export function render() {
@@ -122,9 +125,9 @@ export function render() {
   const route = shown();
   const hidden = secretsOf(route);
   const first = hidden.length > 0;
-  return `<div class="page-col tour"><div class="tour-hero"><div><h1 class="h-tour">Route de WrestleMania ${route.year}</h1>
-      <p class="tour-lead">De l’après-${esc(route.from)} jusqu’à ${esc(route.wrestlemania)}. Bats chaque adversaire dans l’ordre avec les cartes de l’édition ${route.year}, puis le Conseil et le main event pour la ceinture.</p></div>
-      <div class="tour-stats"><p><b>${routeBadges(player(), route)}</b> / ${route.arenas.length} badges</p>${first ? `<p><b>${hidden.filter(secret => secretWon(player(), secret)).length}</b> / ${hidden.length} secrets</p>` : ''}<p title="Utilisée quand ta réserve normale est vide">${battery(22)} <b>${bonus}</b> en bonus</p></div></div>
+  return `<div class="page-col tour" style="--wm:${roadColor(route.wrestlemania)}"><div class="tour-hero"><div><h1 class="h-tour">Route de WrestleMania ${route.year}</h1>
+      <p class="tour-lead">De l’après-${esc(route.from)} jusqu’à ${esc(route.wrestlemania)}. Bats chaque adversaire dans l’ordre avec les cartes de l’édition ${route.year}, puis le Conseil et le main event pour la ceinture.</p>${helpLine('tour')}</div>
+      <div class="tour-stats"><p class="st-badges"><b>${routeBadges(player(), route)}</b> / ${route.arenas.length} badges</p>${first ? `<p class="st-secrets"><b>${hidden.filter(secret => secretWon(player(), secret)).length}</b> / ${hidden.length} secrets</p>` : ''}<p class="st-energy" title="Utilisée quand ta réserve normale est vide">${battery(22)} <b>${bonus}</b> en bonus</p></div></div>
     ${roadTabs(route)}
     <div class="path-card"><div class="path-scroll" data-scroll="path" tabindex="0" aria-label="Le chemin des arènes"><ol class="path-track">${track(route)}</ol></div></div>
     ${fight(route)}

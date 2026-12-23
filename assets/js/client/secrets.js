@@ -3,6 +3,7 @@ import { roadOf, routeBadges } from '../road.js';
 import { hasItem, isOpen, items, secretClaim, secretDone, secretFace, secretMission, secrets, secretsOf, secretTitle, secretWon } from '../secrets.js';
 import { openDialog, send, state } from './core.js';
 import { pinned } from './preferences.js';
+import { badgeColor } from './colors.js';
 import { badge, esc, icon } from './markup.js';
 import { missionRows, missionSteps } from './missions.js';
 
@@ -31,16 +32,16 @@ function secretCard(secret) {
       ? `<button type="button" class="btn-open" data-act="secretClaim" data-id="${secret.id}">Prendre le badge ${esc(face.badge)}</button>`
       // Cards out of one booster cannot be planned like the others: the plan leaves them aside.
       : missionSteps(mission, progress.have.map((have, index) => (mission[index].pack ? mission[index].need : have))));
-  return `<section class="stage"><header><h3>${esc(secret.name)}</h3><span class="stage-state">${done ? 'Réussi' : 'En cours'}</span></header>
+  return `<section class="stage" style="--ev:${badgeColor(face)}"><header><h3>${esc(secret.name)}</h3><span class="stage-state">${done ? 'Réussi' : 'En cours'}</span></header>
     <p class="muted">À gagner : le badge ${esc(face.badge)} et ${esc(rewardText(secret))}.</p>${body}</section>`;
 }
 
 /** A secret on the road, smaller than an arena. Nothing is said about the ones that are still to be found. */
 export function secretNode(secret) {
-  const card = (cls, top, text) => `<li class="node hint ${cls}">${top}<span class="nsub">${text}</span></li>`;
-  if (secretWon(player(), secret)) return card('won', `${badge(secretFace(player(), secret), true, 62)}<strong>${esc(secret.name)}</strong>`, `${icon('check', 14, '', 3)}Badge caché`);
+  const card = (cls, top, text, color) => `<li class="node hint ${cls}" ${color ? `style="--ev:${color}"` : ''}>${top}<span class="nsub">${text}</span></li>`;
+  if (secretWon(player(), secret)) return card('won', `${badge(secretFace(player(), secret), true, 62)}<strong>${esc(secret.name)}</strong>`, `${icon('check', 14, '', 3)}Badge caché`, badgeColor(secretFace(player(), secret)));
   if (player().road?.secrets?.[secret.id]) {
-    return card('on', `<span class="medallion">${icon(secret.icon, 24)}</span><strong>${esc(secret.name)}</strong>`, secretDone(player(), secret) ? 'Réussi : prends ton badge' : 'Secret en cours');
+    return card('on', `<span class="medallion">${icon(secret.icon, 24)}</span><strong>${esc(secret.name)}</strong>`, secretDone(player(), secret) ? 'Réussi : prends ton badge' : 'Secret en cours', badgeColor(secretFace(player(), secret)));
   }
   if (!isOpen(player(), secret.id)) return card('shut', '<strong>???</strong>', 'Plus loin sur la route');
   const needs = Object.values(items).some(({ opens }) => opens === secret.id);

@@ -4,6 +4,7 @@ import { chestClaim } from '../progress.js';
 import { activeMission } from '../road.js';
 import { connect, isLocal } from './api.js';
 import { allGoals, onChange, send, openCard, playerName, cardTitle, refresh, setGame, state } from './core.js';
+import { openHelp } from './aide.js';
 import { clock, esc, icon } from './markup.js';
 import { startFoil } from './foil.js';
 import { startMenus } from './menus.js';
@@ -123,6 +124,8 @@ document.addEventListener('click', event => {
   if (!state.game || target.closest('dialog')) return;
   if (target.closest('[data-peek]')) { findSecret('under-ring'); return; }
   if (target.closest('[data-laptop]')) { findSecret('2011-gm'); return; }
+  const help = target.closest('[data-help]');
+  if (help) { openHelp(help.dataset.help); return; }
   const hidden = target.closest('[data-later]');
   if (hidden) { findSecret(hidden.dataset.later, { answer: page }); return; }
   const letter = target.closest('[data-letter]');

@@ -1,3 +1,4 @@
+import { helpLine } from '../aide.js';
 import { book, isLocal } from '../api.js';
 import { isFair, sparringId } from '../../sparring.js';
 import { cardFace, cardInfo, cardTitle, fullTitle, owned, playerName, send, spare, state } from '../core.js';
@@ -47,7 +48,7 @@ export function render() {
   const trades = [...state.game.trades].reverse();
   const pending = trades.filter(trade => trade.status === 'pending');
   const past = trades.filter(trade => trade.status !== 'pending').slice(0, 20);
-  return `<div class="page-col"><h1 class="h-page">Échanges</h1><p class="lead">Un doublon contre un doublon. Chacun garde toujours son dernier exemplaire.</p>${isLocal() ? '<p class="muted">Pour l’instant, tu échanges avec le robot d’entraînement.</p>' : ''}
+  return `<div class="page-col"><h1 class="h-page">Échanges</h1><p class="lead">Un doublon contre un doublon. Chacun garde toujours son dernier exemplaire.</p>${isLocal() ? '<p class="muted">Pour l’instant, tu échanges avec le robot d’entraînement.</p>' : ''}${helpLine('echanges')}
     <div class="results">${form()}</div>
     <section class="obj-sec"><div class="sec-head"><h2>En attente</h2></div>${pending.length ? `<ul class="rows">${pending.map(row).join('')}</ul>` : '<p class="muted">Aucune proposition en attente.</p>'}</section>
     ${past.length ? `<section class="obj-sec"><div class="sec-head"><h2>Historique</h2></div><ul class="rows">${past.map(row).join('')}</ul></section>` : ''}</div>`;

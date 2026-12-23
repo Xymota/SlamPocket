@@ -93,10 +93,66 @@ button.card-hard:hover, a.card-hard:hover, .set-card:hover { border-color: #fff;
 .set-card code { color: #c9cbd0; }
 
 /* ===== Route de WrestleMania ===== */
+/* --ev is the colour of the event and --wm the colour of the WrestleMania (src/client/colors.js).
+   Violet is for the secrets, gold for what is won, and green for a finished step. */
+.tour, .plate, .node, .stage { --gold: #f5c542; --secret: #a78bfa; --done: #2fbf71; }
 .gym.now { box-shadow: 0 0 0 4px #161719, 0 0 0 6px var(--slam); }
 .gym.now .gym-top b { background: var(--slam); color: #fff; }
-.tour-stats b { color: #fff; }
-.stage.ok .stage-state { background: var(--slam); color: #fff; }
+.st-badges b { color: var(--gold); } .st-secrets b { color: var(--secret); } .st-energy b, .st-energy .batt { color: #4ade80; }
+.stage.ok .stage-state { background: var(--done); color: #08200f; }
+
+/* The tabs of the roads: each year has its colour */
+.road-tabs .chip-tab { border-color: color-mix(in srgb, var(--wm) 75%, #161719); }
+.road-tabs .chip-tab:hover:not(:disabled, .on) { background: color-mix(in srgb, var(--wm) 25%, #161719); }
+.road-tabs .chip-tab.on { background: color-mix(in srgb, var(--wm) 78%, #000); border-color: var(--wm); color: #fff; }
+
+/* The arenas: a banner in the colour of the event, full once won or open, darker while closed */
+.tour .path-card { border-color: color-mix(in srgb, var(--wm) 60%, var(--edge)); }
+.gym { --top: color-mix(in srgb, var(--ev) 88%, #000); --stripe: color-mix(in srgb, var(--ev) 70%, #000); border-color: var(--ev); }
+.gym .gym-top, .gym.todo .gym-top { filter: none; border-color: inherit; background: repeating-linear-gradient(-45deg, var(--top) 0 10px, var(--stripe) 10px 20px); }
+.gym.todo { --top: color-mix(in srgb, var(--ev) 46%, #161719); --stripe: color-mix(in srgb, var(--ev) 34%, #161719); border-color: color-mix(in srgb, var(--ev) 50%, #161719); }
+.gym .medallion { border-color: var(--ev); color: color-mix(in srgb, var(--ev) 60%, #fff); }
+.gym.todo .medallion { border-color: color-mix(in srgb, var(--ev) 65%, #161719); }
+.gym.todo strong { color: #d4d5d9; }
+.gym.council { --ev: #8fa3bf; }
+.gym.main-event { --ev: #f5c542; }
+
+/* The secrets between the arenas */
+.hint { --ev: var(--secret); border-color: color-mix(in srgb, var(--ev) 60%, #161719); }
+.hint::before { background: repeating-linear-gradient(-45deg, var(--ev) 0 8px, #161719 8px 16px); opacity: 1; }
+.hint.on, .hint.won { border-color: var(--ev); }
+.hint.on .medallion { border-color: var(--ev); color: color-mix(in srgb, var(--ev) 60%, #fff); }
+.hint.open strong { color: var(--secret); }
+.hint.open .nsub { background: color-mix(in srgb, var(--secret) 22%, #161719); color: #ddd3ff; }
+.hint.shut { border-color: color-mix(in srgb, var(--ev) 32%, #161719); } .hint.shut::before { opacity: .3; }
+
+.tour .piste { border-color: color-mix(in srgb, var(--secret) 60%, #161719); } .tour .piste b { color: var(--secret); }
+/* The council of WrestleMania */
+.rumble { border-color: color-mix(in srgb, var(--wm, #55575d) 70%, #161719); background: linear-gradient(160deg, color-mix(in srgb, var(--wm, #55575d) 28%, #161719), #161719 45%); }
+
+/* The arena being fought, and its steps */
+.ring-side[style] { padding: 22px; border: 2px solid var(--ev); border-radius: var(--r-24); background: linear-gradient(100deg, color-mix(in srgb, var(--ev) 42%, #161719), color-mix(in srgb, var(--ev) 10%, #161719) 70%); }
+.ring-side[style] :is(.ring-no, .muted) { color: #e4e5e8; }
+.stage { border-top: 5px solid var(--ev, var(--edge)); }
+.stage.shut { border-top: 2px dashed color-mix(in srgb, var(--ev, #55575d) 70%, #161719); }
+.stage.ok { border-top-color: var(--done); }
+
+/* The badges: enamel in the colour of the event with a gold rim. A badge to win keeps a hint of its colour. */
+.plate-shine { fill: none; }
+.plate:not(.on) { color: color-mix(in srgb, var(--ev) 45%, #a6a8ad); }
+.plate:not(.on) .plate-edge { fill: color-mix(in srgb, var(--ev) 16%, #1c1d20); stroke: color-mix(in srgb, var(--ev) 60%, #55575d); }
+.plate:not(.on) .plate-band { stroke: color-mix(in srgb, var(--ev) 45%, #55575d); }
+.plate.on { color: color-mix(in srgb, var(--ev) 35%, #fff); }
+.plate.on .plate-edge { fill: var(--ev); stroke: var(--gold); stroke-width: 3; }
+.plate.on .plate-shine { fill: #fff; opacity: .2; }
+.plate.on .plate-ring { fill: color-mix(in srgb, var(--ev) 32%, #0c0d0f); stroke: var(--gold); stroke-width: 2.5; }
+.plate.on .plate-band { stroke: var(--gold); }
+
+/* The belts: gold plates on a strap in the colour of their WrestleMania */
+.belt.on .plate-edge { fill: var(--gold); stroke: #a87a12; stroke-width: 2; }
+.belt.on .plate-edge.strap { fill: color-mix(in srgb, var(--ev) 70%, #000); stroke: var(--gold); }
+.belt.on .plate-ring { stroke: #a87a12; }
+.belt.on .plate-band { stroke: #a87a12; }
 
 /* ===== Games ===== */
 .game { transition: transform .15s; } .game:hover { transform: translateY(-3px); }
@@ -109,10 +165,40 @@ button.card-hard:hover, a.card-hard:hover, .set-card:hover { border-color: #fff;
 :root { --f-catch: "Anton", "Impact", "Arial Narrow", sans-serif; }
 .logo-text, .h-page, .h-home, .tour .h-tour, .sec-head h2, .h2-big, .ring-head h2, .rumble > h2, .g-body h2, .tc-head h2, .modal-head h2, .play-head h1, .play-head h2 {
   font-family: var(--f-catch); font-weight: 400; font-style: italic; font-synthesis: style; text-transform: uppercase; letter-spacing: .01em; }
-.logo-text { font-size: 30px; letter-spacing: .02em; }
+.logo-text { font-size: 30px; letter-spacing: .02em; } @media (min-width: 1024px) and (max-width: 1099px) { .logo-text { display: none; } }
 .h-page { font-size: 44px; line-height: 1.02; } @media (min-width: 640px) { .h-page { font-size: 72px; } }
 .h-home { font-size: clamp(38px, calc(24px + 4.6vw), 84px); line-height: 1; }
 .tour .h-tour { font-size: clamp(40px, 6.2vw, 84px); line-height: 1; }
 .sec-head h2, .h2-big { letter-spacing: .02em; }
 .ring-head h2, .rumble > h2 { font-size: clamp(40px, 5.6vw, 64px); }
 @media (max-width: 639px) { .tour .h-tour { font-size: min(44px, 11vw); white-space: normal; } }
+
+/* ===== Energy: the reserve, the shop and the explanations =====
+   Red is the energy that recharges, gold the bonus one, dashed what is missing. */
+:root { --gold: #ffc21a; }
+.ebars .bar { position: relative; overflow: hidden; }
+.ebars .bar.bonus { border-color: var(--gold); }
+.ebars .bar.lacking { border-style: dashed; border-color: #6b6d73; }
+.ebars .bar i { position: absolute; inset: 0 auto 0 0; background: var(--slam); opacity: .5; animation: charge linear both; }
+@keyframes charge { from { width: 0; } to { width: 100%; } }
+.home-left .energy { width: min(100%, 448px); }
+.en-bonus { padding: 3px 9px; border-radius: 99px; background: var(--gold); color: #161719; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; }
+.en-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-top: 8px; } .en-foot .en-full { margin: 0 0 0 auto; } .en-foot .ul-link { font-size: 12px; }
+.btn-open:has(.open-cost) { white-space: nowrap; }
+.open-cost { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1.5px solid currentColor; border-radius: 6px; font: 700 14px/22px var(--f-mono); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.help-line { margin-top: 8px; font-size: 14px; }
+.shop-title { font-size: 13px; color: var(--muted); }
+.shop-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.shop-steps li { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 42px; border: 2px solid var(--edge); border-radius: 10px; color: var(--muted); font: 700 14px/1 var(--f-mono); }
+.shop-steps .next { border-color: var(--gold); color: #fff; } .shop-steps .done { background: #2a2b2f; border-color: #2a2b2f; color: #fff; }
+.shop-note { padding: 12px 14px; border-radius: 10px; background: #2a2b2f; }
+.modal-foot .btn-open:has(.coin) { gap: 6px; }
+.rate-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.rate-tiles p { padding: 10px 14px; border: 2px solid var(--edge); border-radius: 10px; color: var(--muted); font-size: 14px; } .rate-tiles span { display: block; font-size: 13px; } .rate-tiles b { color: #fff; font-size: 22px; }
+.rate-note { font-size: 13px; line-height: 1.45; }
+.rate-slots, .rate-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rate-slots li { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #2a2b2f; } .rate-slots span { color: #b9bbc0; font-size: 13px; line-height: 1.45; }
+.rate-list { gap: 0; } .rate-list li { display: grid; grid-template-columns: 124px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--muted); } .rate-list li:nth-child(odd) { background: #2a2b2f; } .rate-list .rarity { justify-self: start; white-space: nowrap; } .rate-list b { color: #fff; font-family: var(--f-mono); }
+.help { display: grid; gap: 8px; } .help h3 { font-size: 16px; } .help p, .help li { font-size: 14.5px; line-height: 1.5; color: #c9cbd0; } .help b { color: #fff; } .help ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; list-style: disc; }
+@media (max-width: 479px) { .booster-box .btn-open { gap: 6px; padding: 0 6px; } .booster-box .open-cost { padding: 0 5px; font-size: 13px; } .booster-box .open-cost svg { display: none; } .rate-list li { grid-template-columns: 116px 1fr auto; padding: 8px; gap: 6px; } .rate-list b { font-size: 12px; } .shop-steps { gap: 5px; } .shop-steps li { font-size: 12.5px; } }

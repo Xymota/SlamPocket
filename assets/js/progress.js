@@ -4,6 +4,7 @@ import { actFlip } from './flip.js';
 import { quests,             } from './game.js';
 import { cena, champions } from './champions.js';
 import { actRoad, hasBadge, roadCommands } from './road.js';
+import { actProfile, profileCommands } from './profile.js';
 import { actRumble, rumbleCommands } from './rumble.js';
 import { actSecret, afterArcade, afterGoal, afterChest, caseFor, secretCommands } from './secrets.js';
 
@@ -104,7 +105,7 @@ export function goalProgress(goal      , player        )                        
 }
 
 // Ring Flip is set aside: its command is not accepted from players for now.
-export const progressCommands = ['goal', 'chest', 'arcade', ...roadCommands, ...secretCommands, ...rumbleCommands];
+export const progressCommands = ['goal', 'chest', 'arcade', ...roadCommands, ...secretCommands, ...rumbleCommands, ...profileCommands];
 
 export function actProgress(
   player        , command                                                                                                       , book      ,
@@ -114,6 +115,7 @@ export function actProgress(
   if (roadCommands.includes(command.type)) return actRoad(player, command, caseFor(player));
   if (secretCommands.includes(command.type)) return actSecret(player, command, book);
   if (rumbleCommands.includes(command.type)) return actRumble(player, command, book, random);
+  if (profileCommands.includes(command.type)) return actProfile(player, command, book);
   const claims = player.claims ??= {};
   const grant = (id        , coins        ) => { claims[id] = coins; player.coins += coins; };
   if (command.type === 'goal') {

@@ -1,4 +1,5 @@
 import { rarities } from '../../catalog.js';
+import { helpLine } from '../aide.js';
 import { book } from '../api.js';
 import { cardFace, cardInfo, isFavorite, owned } from '../core.js';
 import { battery, editionBanner, editionPicture, esc, icon, progressBar } from '../markup.js';
@@ -99,7 +100,7 @@ export function render() {
   const have = countOwned(book.cards);
   const filters = tab === 'classeurs' ? '' : `<select id="edition" class="select-box" data-input="edition" aria-label="Filtrer par édition">${option('', 'Toutes les éditions', edition)}${book.editions.map(({ id, name }) => option(id, name, edition)).join('')}</select>${raritySelect()}${tab === 'superstars' ? '' : sortSelect()}`;
   return `<div class="page-col"><h1 class="h-page">Collection</h1>
-    <p class="lead lead-coll">${have} cartes différentes sur ${book.cards.length.toLocaleString('fr-FR')} · ${copies - have} en double</p>
+    <p class="lead lead-coll">${have} cartes différentes sur ${book.cards.length.toLocaleString('fr-FR')} · ${copies - have} en double</p>${helpLine('collection')}
     <div class="tab-scroll" data-scroll="tabs"><div class="seg" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" data-act="tab" data-id="${id}" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}">${label}</button>`).join('')}</div></div>
     <div class="search-row"><label class="search-box">${icon('search', 16)}<input id="search" type="search" data-input="query" value="${esc(query)}" placeholder="Superstar, numéro, série…" aria-label="Rechercher"></label>${filters}</div>
     <div class="results">${results()}</div></div>`;

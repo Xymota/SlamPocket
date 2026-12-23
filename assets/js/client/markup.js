@@ -1,4 +1,5 @@
 // HTML helpers shared by the build (page shell) and the browser (views).
+import { badgeColor, roadColor } from './colors.js';
 import { ICONS } from './icons.js';
 
 export const esc = value => String(value)
@@ -15,8 +16,8 @@ export const coin = (size = 16) =>
 export const battery = (size = 14) =>
   `<svg class="batt" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10v4M9.5 10v4M13 10v4"/></svg>`;
 
-/** The back of a card. Every game uses this one, so that players can choose their own later. */
-export const cardBack = () => '<span class="card-back" aria-hidden="true"><b><i>Slam</i>Pocket</b></span>';
+/** The back of a card, one of `backs` in src/profile.ts. The games show the one the player chose. */
+export const cardBack = ({ file }) => `<span class="card-back" aria-hidden="true"><img src="assets/dos/${esc(file)}" alt="" draggable="false"></span>`;
 
 /** A steel folding chair, the trap of Ring Flip. */
 export const chair = (size = 20) =>
@@ -24,8 +25,8 @@ export const chair = (size = 20) =>
 
 /** The badge of an arena: a belt plate with the champion's finishing move. */
 export function badge({ badge: name, icon: symbol }, won, size = 96) {
-  return `<svg class="plate ${won ? 'on' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Badge ${esc(name)}${won ? '' : ', à gagner'}">
-    <path class="plate-edge" d="M50 3 66 11 84 11 88 29 97 45 89 61 88 79 69 84 50 97 31 84 12 79 11 61 3 45 12 29 16 11 34 11Z"/>
+  return `<svg class="plate ${won ? 'on' : ''}" style="--ev:${badgeColor({ badge: name, icon: symbol })}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Badge ${esc(name)}${won ? '' : ', à gagner'}">
+    <path class="plate-edge" d="M50 3 66 11 84 11 88 29 97 45 89 61 88 79 69 84 50 97 31 84 12 79 11 61 3 45 12 29 16 11 34 11Z"/><path class="plate-shine" d="M50 3 34 11 16 11 12 29 3 45 11 61 12 65 72 11 66 11Z"/>
     <circle class="plate-ring" cx="50" cy="42" r="25"/>
     <svg x="33" y="25" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[symbol]}</svg>
     <path class="plate-band" d="M7 65h86v15H7z"/><text x="50" y="76" text-anchor="middle" ${name.length > 9 ? 'textLength="74" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(name)}</text></svg>`;
@@ -33,19 +34,19 @@ export function badge({ badge: name, icon: symbol }, won, size = 96) {
 
 /** The belt of the region, won at WrestleMania. */
 /** A championship belt; `name` is written on its band. */
-export const belt = (won, size = 220, name = 'WWE Championship') => `<svg class="plate belt ${won ? 'on' : ''}" width="${size}" height="${size / 2}" viewBox="0 0 220 110" role="img" aria-label="${esc(name)}${won ? '' : ', à gagner'}">
-  <path class="plate-edge" d="M4 38 52 30h116l48 8v34l-48 8H52L4 72Z"/><path class="plate-edge" d="M110 4 136 12 158 10 162 34 174 55 162 76 158 100 136 98 110 106 84 98 62 100 58 76 46 55 58 34 62 10 84 12Z"/>
+export const belt = (won, size = 220, name = 'WWE Championship') => `<svg class="plate belt ${won ? 'on' : ''}" style="--ev:${roadColor(name)}" width="${size}" height="${size / 2}" viewBox="0 0 220 110" role="img" aria-label="${esc(name)}${won ? '' : ', à gagner'}">
+  <path class="plate-edge strap" d="M4 38 52 30h116l48 8v34l-48 8H52L4 72Z"/><path class="plate-edge" d="M110 4 136 12 158 10 162 34 174 55 162 76 158 100 136 98 110 106 84 98 62 100 58 76 46 55 58 34 62 10 84 12Z"/>
   <circle class="plate-ring" cx="110" cy="40" r="23"/><circle class="plate-ring" cx="27" cy="55" r="10"/><circle class="plate-ring" cx="193" cy="55" r="10"/>
   <svg x="94" y="24" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS.crown}</svg>
   <path class="plate-band" d="M50 69h120v18H50z"/><text x="110" y="82" text-anchor="middle" textLength="108" lengthAdjust="spacingAndGlyphs">${esc(name)}</text></svg>`;
 
-/** The SP monogram: the initials of the title font (Anton, slanted), drawn as outlines so it needs no font. */
-const MONOGRAM = '<path d="M30.01 55 39.21 9H51.36Q55.18 9 57.07 10.7Q58.97 12.4 59.31 15.53Q59.65 18.67 58.78 23.01Q57.94 27.19 56.51 30.29Q55.08 33.39 52.67 35.08Q50.25 36.78 46.43 36.78H42.7L39.05 55ZM44.35 28.52H44.87Q47.43 28.52 48.29 27.09Q49.16 25.65 49.72 22.85Q50.24 20.24 49.96 18.81Q49.68 17.39 47.59 17.39H46.57Z" fill="#fff"/><path d="M17.88 55.42Q11.58 55.42 9.42 52.28Q7.27 49.15 8.64 42.3L9.54 37.8H18.63L17.48 43.55Q17.16 45.15 17.47 46.05Q17.77 46.95 18.97 46.95Q20.23 46.95 20.86 46.22Q21.49 45.49 21.82 43.81Q22.24 41.7 22.11 40.27Q21.98 38.85 21.2 37.55Q20.43 36.26 18.95 34.54L15.6 30.61Q11.85 26.25 12.97 20.63Q14.15 14.75 17.5 11.67Q20.84 8.58 26.02 8.58Q32.34 8.58 34.32 11.95Q36.3 15.33 34.93 22.2H25.57L26.2 19.04Q26.39 18.1 25.96 17.57Q25.53 17.05 24.61 17.05Q23.52 17.05 22.88 17.66Q22.25 18.28 22.06 19.25Q21.86 20.21 22.16 21.34Q22.46 22.46 23.71 23.92L27.99 29.02Q29.29 30.54 30.28 32.22Q31.28 33.91 31.64 36.14Q32 38.38 31.36 41.59Q30.06 48.07 26.94 51.75Q23.81 55.42 17.88 55.42Z" fill="#e4002b" stroke="#161719" stroke-width="4" paint-order="stroke"/>';
+/** The BM monogram: the initials of the title font (Anton, slanted), drawn as outlines so it needs no font. */
+const MONOGRAM = '<path d="M5 49.69 12.08 14.31H21.66Q25.52 14.31 26.91 16.19Q28.29 18.07 27.42 22.39L27.12 23.94Q26.62 26.43 25.41 27.98Q24.21 29.53 22.28 30.01Q24.55 30.61 24.92 32.83Q25.29 35.06 24.66 38.25Q23.97 41.69 22.81 44.26Q21.65 46.83 19.68 48.26Q17.7 49.69 14.59 49.69ZM16.33 27.64H17.77Q18.76 27.64 19.19 26.87Q19.63 26.11 19.84 25.04L20.55 21.49Q20.89 19.78 19.38 19.78H17.9ZM13.86 43.46Q16.62 43.46 17.14 40.84L18.03 36.42Q18.33 34.91 18.05 34.04Q17.77 33.17 16.53 33.17H15.22L13.17 43.42Q13.6 43.46 13.86 43.46Z" fill="#e4002b"/><path d="M24.35 49.69 31.42 14.31H42.2L40.86 35.88L48.13 14.31H59L51.92 49.69H45.45L50.55 24.2L41.39 49.69H35.04L35.84 24.2L30.74 49.69Z" fill="#fff"/>';
 /** The monogram alone, for the dark header. */
 export const brandMark = (height = 32) =>
-  `<svg width="${Math.round(height * 52 / 48)}" height="${height}" viewBox="8 8 52 48" aria-hidden="true">${MONOGRAM}</svg>`;
+  `<svg width="${Math.round(height * 58 / 38)}" height="${height}" viewBox="3 13 58 38" aria-hidden="true">${MONOGRAM}</svg>`;
 /** The monogram on a dark tile, readable on light and dark browser tabs. */
-export const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#161719"/>${MONOGRAM}</svg>`;
+export const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 3 58 58"><rect x="3" y="3" width="58" height="58" rx="9" fill="#161719"/>${MONOGRAM}</svg>`;
 
 const PALETTE = [
   '#c8283c', '#102033', '#2346ff', '#7c3aed', '#0f9d58', '#e11d74', '#d97706', '#0ea5e9',

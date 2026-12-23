@@ -1,0 +1,50 @@
+/* Boosty: on the pages, then on « Mon partenaire ». His size is the one of <html data-boosty>. */
+
+/* Only his drawing catches the clicks, never the empty space around him. */
+.hug { display: block; pointer-events: none; } .hug .boosty { width: 100%; pointer-events: none; transform-origin: 50% 100%; } .hug .boosty > * { pointer-events: visiblePainted; cursor: pointer; }
+.hug:focus-visible { outline-offset: 4px; border-radius: 12px; }
+:root { --boosty: 92px; --boosty-home: 170px; } [data-boosty="petit"] { --boosty: 60px; --boosty-home: 110px; } [data-boosty="grand"] { --boosty: 136px; --boosty-home: 220px; }
+@media (max-width: 1023px) { :root { --boosty: 62px; --boosty-home: 84px; } [data-boosty="petit"] { --boosty: 44px; --boosty-home: 60px; } [data-boosty="grand"] { --boosty: 88px; --boosty-home: 108px; } }
+
+/* In the corner: he walks along the bottom of the screen, then stands on the footer. */
+.buddy { position: sticky; z-index: 43; bottom: 0; height: 0; pointer-events: none; } .buddy .hug { position: absolute; left: 16px; bottom: 0; width: var(--boosty); filter: drop-shadow(0 4px 8px #0009); }
+@media (max-width: 1023px) { .buddy { bottom: 84px; } .buddy .hug { left: 8px; } }
+.home-right .hug, .mob-stage .hug { position: absolute; z-index: 1; right: 0; bottom: 0; width: var(--boosty-home); } .home-right .hug { right: -8px; }
+.pg-home .buddy, .pg-partenaire .buddy, body:has(.prose .boosty) .buddy, [data-boosty="non"] .buddy, [data-boosty="non"] :is(.home-right, .mob-stage) .hug { display: none; }
+
+.hug-heart { position: fixed; z-index: 91; padding: 2px 10px; color: #fff; background: var(--slam); border-radius: 99px; font-weight: 700; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); animation: hug-heart 1s ease-out both; }
+@keyframes hug-heart { from { opacity: 0; transform: translate(-50%, -20%) scale(.7); } 25% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -190%); } }
+
+/* The page */
+.friend-cols { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 36px; margin-top: 32px; }
+.friend-side { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.friend-stage { position: relative; display: grid; place-items: end center; width: 100%; height: 330px; padding-bottom: 28px; overflow: hidden; border: 2px solid var(--edge); border-radius: 20px; background:
+  conic-gradient(from 160deg at 18% -10%, #0000 0 8deg, #ffffff30 12deg 20deg, #0000 24deg), conic-gradient(from 176deg at 82% -10%, #0000 0 8deg, #ffffff30 12deg 20deg, #0000 24deg),
+  radial-gradient(ellipse 46% 9% at 50% 89%, #0007 98%, #0000), linear-gradient(var(--s1, #ffd34d), var(--s2, #f0a500)); } .friend-stage.gold { --s1: #e4002b; --s2: #7a0018; }
+.friend-stage .hug { width: 212px; }
+.friend-tip { margin-top: -4px; font-size: 14px; }
+.friend-size { display: grid; justify-items: center; gap: 8px; margin-top: 8px; } .friend-size h2 { font: 600 14px/1.4 var(--f-sans); } .friend-size p { font-size: 13px; }
+.friend-size .seg button { padding: 0 12px; }
+.friend-name { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .friend-name h2 { font: italic 38px/1 var(--f-catch); text-transform: uppercase; } .friend-name span { padding: 4px 12px; color: #161719; background: #ffd34d; border-radius: 6px; font-size: 14px; font-weight: 700; }
+.friend-bar { height: 14px; } .friend-points { margin-top: 8px; color: var(--muted); } .friend-points b { color: #fff; }
+.friend-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.friend-box { display: grid; align-content: start; gap: 10px; padding: 18px; } .friend-box h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 1.3; } .friend-box .btn-open { width: auto; height: 44px; justify-self: start; padding: 0 20px; font-size: 16px; }
+.friend-next { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; } .friend-next > div { display: grid; gap: 8px; } .friend-next .friend-prize { width: 62px; }
+.friend-wait { display: flex; gap: 8px; color: var(--muted); font-size: 14px; } .friend-wait .ic { margin-top: 3px; color: #4ade80; }
+.friend-prize { display: grid; place-items: center; width: 34px; color: #ffd34d; } .friend-prize .card-back { border-radius: 4px; }
+.friend-gains, .friend-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.friend-gains li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 14px; background: #232427; border-radius: 10px; font-size: 15px; } .friend-gains b { font-weight: 600; color: #ffd34d; }
+.friend-steps li { display: grid; grid-template-columns: 30px 34px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 64px; padding: 8px 14px; color: #c9cbd0; border: 2px solid var(--edge); border-radius: 12px; line-height: 1.35; }
+.friend-steps li > b { display: grid; place-items: center; width: 30px; height: 30px; color: #fff; background: #2a2b2f; border-radius: 8px; font-size: 14px; } .friend-steps .done { color: #fff; } .friend-steps .done > b { background: var(--slam); }
+.friend-steps li:not(.done) .friend-prize { opacity: .6; } .friend-steps .btn-green-sm { align-self: center; }
+.friend-need { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); } .friend-ok { color: #4ade80; }
+.friend-note { margin-top: 14px; font-size: 14px; }
+
+/* Backs of cards still to win */
+.back-grid button:disabled { cursor: default; } .back-grid button:disabled:hover { border-color: transparent; } .back-grid button:disabled .card-back { opacity: .35; } .back-grid button:disabled > span:last-child { color: var(--muted); font-size: 13px; line-height: 1.3; }
+
+.user-pop { width: 240px; max-height: calc(100vh - 80px); overflow-y: auto; }
+
+@media (max-width: 899px) { .friend-cols { grid-template-columns: minmax(0, 1fr); gap: 28px; } .friend-side { width: min(100%, 420px); margin-inline: auto; } }
+@media (max-width: 639px) { .friend-boxes { grid-template-columns: minmax(0, 1fr); } .friend-steps li { gap: 10px; padding: 8px 10px; } .friend-stage { height: 280px; } .friend-stage .hug { width: 176px; } }
+@media (prefers-reduced-motion: reduce) { .hug-heart { animation: none; transform: translate(-50%, -100%); } }

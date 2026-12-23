@@ -2,10 +2,9 @@
 import { roadOf, routeBadges } from '../road.js';
 import { hasItem, isOpen, items, secretClaim, secretDone, secretFace, secretMission, secrets, secretsOf, secretTitle, secretWon } from '../secrets.js';
 import { openDialog, send, state } from './core.js';
-import { pinned } from './preferences.js';
 import { badgeColor } from './colors.js';
 import { badge, esc, icon } from './markup.js';
-import { missionRows, missionSteps } from './missions.js';
+import { missionRows, missionSteps, pinLink, secretQuest } from './missions.js';
 
 const player = () => state.game.player;
 
@@ -33,7 +32,7 @@ function secretCard(secret) {
       // Cards out of one booster cannot be planned like the others: the plan leaves them aside.
       : missionSteps(mission, progress.have.map((have, index) => (mission[index].pack ? mission[index].need : have))));
   return `<section class="stage" style="--ev:${badgeColor(face)}"><header><h3>${esc(secret.name)}</h3><span class="stage-state">${done ? 'Réussi' : 'En cours'}</span></header>
-    <p class="muted">À gagner : le badge ${esc(face.badge)} et ${esc(rewardText(secret))}.</p>${body}</section>`;
+    <p class="muted">À gagner : le badge ${esc(face.badge)} et ${esc(rewardText(secret))}.</p>${body}<div class="stage-foot">${pinLink(secretQuest(secret))}</div></section>`;
 }
 
 /** A secret on the road, smaller than an arena. Nothing is said about the ones that are still to be found. */
@@ -59,7 +58,7 @@ export function secretsPanel(route) {
   const bag = Object.entries(items).filter(([id]) => hasItem(player(), id)).map(([, item]) => item);
   return `<h2 class="h2-big">Les secrets</h2>
     <p class="sub-lead">${badges ? `Chaque phrase cache un secret à découvrir sur le site. ${found.length} sur ${list.length} trouvé${found.length > 1 ? 's' : ''}.` : 'Gagne ton premier badge pour entendre la première rumeur.'}</p>
-    ${running.length ? `<label class="setting pin"><span>Épingler mes quêtes sur la page des boosters</span><input type="checkbox" role="switch" id="pin-secrets" data-input="pin" ${pinned() ? 'checked' : ''}></label><div class="stages secrets-on">${running.map(secretCard).join('')}</div>` : ''}
+    ${running.length ? `<div class="stages secrets-on">${running.map(secretCard).join('')}</div>` : ''}
     ${open.length ? `<div class="qgrid pistes">${open.map(({ phrase }) => `<article class="piste"><p class="p-q"><b>???</b><i>${esc(phrase)}</i></p></article>`).join('')}</div>` : ''}
     ${locked && badges ? `<p class="muted secrets-next">${locked > 1 ? `${locked} autres phrases arrivent` : 'Une dernière phrase arrive'} avec les prochains badges.</p>` : ''}
     ${won.length ? `<div class="badge-box">${won.map(secret => `<figure>${badge(secretFace(player(), secret), true)}<figcaption>${esc(secret.name)}</figcaption></figure>`).join('')}</div>` : ''}

@@ -9,8 +9,7 @@ import { book } from '../api.js';
 import { badgeColor, roadColor } from '../colors.js';
 import { cardFace, openDialog, owned, send, state, toast } from '../core.js';
 import { badge, battery, belt, esc, icon, progressBar, quizSummary } from '../markup.js';
-import { missionRows, missionSteps } from '../missions.js';
-import { pinned, setPinned } from '../preferences.js';
+import { arenaQuest, missionRows, missionSteps, pinActions, pinLink } from '../missions.js';
 import { secretActions, secretNode, secretsPanel } from '../secrets.js';
 import { rumbleActions, rumbleInputs, rumblePanel } from './rumble.js';
 
@@ -67,16 +66,17 @@ function missionStage(slot, title, active) {
   if (slot === 'champion' && !open) {
     return stage(title, `${icon('lock', 14)}Fermé`, `<p>${esc(champion.name)} t’attend quand tu as réussi le quiz et la mission de cartes.</p>`, 'shut');
   }
+  const pin = open ? pinLink(arenaQuest(champion, slot)) : '';
   if (done) {
     return stage(title, slot === 'champion' ? `${icon('check', 14, '', 3)}Battu` : won, missionRows(mission, have)
-      + (slot === 'champion' ? `<button type="button" class="btn-open" data-act="badge">Prendre ${champion.master ? 'la ceinture' : `le badge ${esc(champion.badge)}`}</button>` : ''), 'ok');
+      + (slot === 'champion' ? `<button type="button" class="btn-open" data-act="badge">Prendre ${champion.master ? 'la ceinture' : `le badge ${esc(champion.badge)}`}</button>` : '') + (pin && `<div class="stage-foot">${pin}</div>`), 'ok');
   }
   const left = champion[slot].length - 1 - arena.rolls[slot];
   const free = roadOf(player()).freeRoll !== player().daily.date;
   const change = left ? `<button type="button" class="ul-link" data-act="reroll" data-id="${slot}" ${free || player().coins >= rerollPrice ? '' : 'disabled'}>Changer de mission (${free ? 'gratuit aujourd’hui' : `${rerollPrice} pièces`})</button>`
     : '<span class="muted">Tu as vu toutes les missions de cette étape.</span>';
   return stage(title, 'En cours', `${missionRows(mission, have)}${missionSteps(mission, have)}
-    <div class="stage-foot"><button type="button" class="ul-link" data-act="eligible" data-id="${slot}">Cartes qui comptent</button>${change}
+    <div class="stage-foot">${pin}<button type="button" class="ul-link" data-act="eligible" data-id="${slot}">Cartes qui comptent</button>${change}
       ${caseFor(player()) && !champion.master ? '<button type="button" class="ul-link" data-act="cash">Encaisser la mallette</button>' : ''}</div>`);
 }
 
@@ -97,8 +97,7 @@ function fight(route) {
     <div class="ring-head"><p class="ring-no">${final ? `Main event de ${esc(route.wrestlemania)}` : `Arène ${index + 1}, ${esc(champion.event)}`}</p><h2>${esc(champion.name)}</h2>
       <p class="muted">${esc(champion.match)}</p>
       <p>${final ? 'Ceinture' : 'Badge'} en jeu : <b>${esc(final ? beltTitle(route) : champion.badge)}</b>, avec ${badgePrize(player(), champion)} d’énergie bonus.</p>
-      ${active ? `<label class="setting pin"><span>Épingler mes quêtes sur la page des boosters</span><input type="checkbox" role="switch" id="pin" data-input="pin" ${pinned() ? 'checked' : ''}></label>`
-    : `<p class="muted">Dès que tu entres, les cartes de tes nouveaux boosters comptent pour la mission.</p><button type="button" class="btn-open" data-act="enter">Entrer dans l’arène</button>`}</div>`;
+      ${active ? '' : `<p class="muted">Dès que tu entres, les cartes de tes nouveaux boosters comptent pour la mission.</p><button type="button" class="btn-open" data-act="enter">Entrer dans l’arène</button>`}</div>`;
   return `<section class="ring-side" style="--ev:${color}" aria-label="Arène en cours">${head}</section>
     ${active ? `<div class="stages" style="--ev:${color}">${quizStage(active.arena, champion)}${missionStage('cards', 'La mission de cartes', active)}${missionStage('champion', final ? 'Le main event' : 'L’adversaire', active)}</div>` : ''}`;
 }
@@ -210,10 +209,11 @@ function quiz() {
   tick();
 }
 
-export const inputs = { pin: () => setPinned(!pinned()), ...rumbleInputs };
+export const inputs = rumbleInputs;
 export const actions = {
   ...rumbleActions,
   ...secretActions,
+  ...pinActions,
   cash() {
     const { dialog } = openDialog({
       title: 'Encaisser la mallette', body: '<p>La mission en cours est validée tout de suite. La mallette ne sert qu’une seule fois.</p><button type="button" class="btn-green-sm" data-act="yes">Encaisser maintenant</button>',

@@ -1,13 +1,13 @@
 import { boosterChances, compareReveal, editionOdds, hasStars, ordinaryWeight, premiumCost, rarities, slotChances, slotOdds } from '../../catalog.js';
-import { dayEnd, energyInterval, energyPrices, energyShop, maxEnergy, maxPacks, quests, totalEnergy } from '../../game.js';
-import { arcadeClaim, openGames } from '../../arcade.js';
+import { dayEnd, energyInterval, energyPrices, energyShop, maxEnergy, maxPacks, totalEnergy } from '../../game.js';
 import { maxBonus } from '../../road.js';
 import { energyHelp, hour, number } from '../aide.js';
 import { book } from '../api.js';
+import { boostyButton } from '../buddy.js';
 import { cardFace, cardInfo, cardTitle, editionColor, holdNews, openDialog, owned, rarityTag, releaseNews, send, state } from '../core.js';
 import { battery, boosterPhoto, coin, countdown, editionPicture, esc, icon, setLogo } from '../markup.js';
-import { pinnedMission } from '../missions.js';
-import { noSpoiler, pinned } from '../preferences.js';
+import { pinnedQuests } from '../missions.js';
+import { noSpoiler } from '../preferences.js';
 import { play, soundOn, toggleSound } from '../sound.js';
 
 const editionKey = 'slampocket-edition';
@@ -40,7 +40,7 @@ function pack(edition) {
     <span class="pack-back b3"></span><span class="pack-back b2"></span><span class="pack-back b1"></span>
     <span class="pack-front"><span class="pack-frame"></span>${emblem}</span>
     <span class="pack-label"><span class="pack-label-window">${setLogo(edition.name, 150, 44)}</span>
-      <span class="pack-label-row"><span>${edition.packSize} CARTES</span><span>BOOSTERMANIA</span></span><span class="pack-barcode"></span></span>
+      <span class="pack-label-row"><span>${edition.packSize} CARTES</span><span>PACKDRIVER</span></span><span class="pack-barcode"></span></span>
   </button></div>`;
 }
 
@@ -63,17 +63,6 @@ function energy(compact) {
     <div class="en-foot"><button type="button" class="ul-link" data-help="energie">Comment ça marche</button><p class="en-full">${full ? 'Ouvre un booster pour relancer la recharge' : `Pleine à <b>${hour(end)}</b>, dans ${countdown(end)}`}</p></div>`;
 }
 
-function daily() {
-  const { player } = state.game;
-  const done = quests.filter(quest => player.daily.claimed.includes(quest.id)).length;
-  const played = openGames.filter(id => Object.hasOwn(player.claims, arcadeClaim(id, player.daily.date))).length;
-  return `<div class="event-card card-hard">
-    <p class="ev-title"><span class="zap-badge">${icon('zap', 16)}</span><strong>Programme du jour</strong><span>encore ${countdown(dayEnd(player))}</span></p>
-    <p class="ev-line"><a class="ul-link" href="objectifs">${done}/${quests.length} quêtes récupérées</a> &nbsp; <a class="ul-link" href="jeux">${played}/${openGames.length} jeux joués</a></p>
-    <p class="ev-muted">Les quêtes et les jeux rapportent des pièces, qui achètent de l’énergie bonus.</p>
-  </div>`;
-}
-
 function controls(edition) {
   const most = affordable(edition);
   packs = Math.max(1, Math.min(packs, most || 1));
@@ -89,7 +78,7 @@ function controls(edition) {
 
 export function render() {
   const edition = current();
-  const mission = pinned() ? pinnedMission() : '';
+  const mission = pinnedQuests(edition);
   const sound = icon(soundOn() ? 'volume-2' : 'volume-x', 16);
   return `<div class="home">
   <h1 class="h-home">Ouvre un <span class="rainbow">booster</span>.</h1>
@@ -97,20 +86,20 @@ export function render() {
       <button type="button" class="set-pick card-hard" data-act="pick">${editionPicture(edition, 112, 56)}
         <span class="sp-txt"><strong>${esc(edition.name)}</strong><span>${edition.packSize} cartes · ${edition.energyCost} d'énergie</span><code>${progress(edition)}</code></span>
         <span class="chip-soft">${icon('arrow-left-right', 16)}Changer</span></button>
-      ${daily()}${controls(edition)}${mission}
+      ${controls(edition)}${mission}
       <div class="ulinks"><button type="button" data-act="rates">Contenu et taux de ce booster</button><a href="collection?edition=${edition.id}">Voir les cartes</a></div>
       <button type="button" class="mute-pill" data-act="sound">${sound}${soundOn() ? 'Sons activés' : 'Sons coupés'}</button>
       <div class="energy">${energy(false)}</div>
-    </div><div class="home-right">${pack(edition)}<p class="pack-cue" aria-hidden="true">Clique sur le booster ou appuie sur <kbd>Espace</kbd></p></div></div>
+    </div><div class="home-right">${pack(edition)}<p class="pack-cue" aria-hidden="true">Clique sur le booster ou appuie sur <kbd>Espace</kbd></p>${boostyButton('boosty-desk')}</div></div>
   <div class="home-mob">
-    <div class="mob-stage"><button type="button" class="mute-round" data-act="sound" aria-label="${soundOn() ? 'Couper les sons' : 'Activer les sons'}">${sound}</button><div class="pack-mini">${pack(edition)}</div></div>
+    <div class="mob-stage"><button type="button" class="mute-round" data-act="sound" aria-label="${soundOn() ? 'Couper les sons' : 'Activer les sons'}">${sound}</button><div class="pack-mini">${pack(edition)}</div>${boostyButton('boosty-mob')}</div>
     <div class="mob-col">
       <section class="booster-box card-hard" aria-label="Booster">
         <div class="bb-head">${editionPicture(edition, 64, 32)}
           <div class="bb-name"><strong>${esc(edition.name)}</strong><span><code><a href="collection?edition=${edition.id}">${progress(edition)}</a></code> · <button type="button" data-act="rates">Taux</button></span></div>
           <button type="button" class="round-soft" data-act="pick" aria-label="Changer de booster">${icon('arrow-left-right', 16)}</button></div>
         <div class="bb-energy">${energy(true)}</div>${controls(edition)}
-      </section>${mission}${daily()}
+      </section>${mission}
     </div></div></div>`;
 }
 

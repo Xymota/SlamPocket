@@ -2,6 +2,7 @@ import { rarities } from '../../catalog.js';
 import { cena, champions } from '../../champions.js';
 import { codes, testTools } from '../../codes.js';
 import { backOf, backs, bannerOf, banners, chosenCards, rarestCards, showcaseOf, showcaseSize } from '../../profile.js';
+import { backStep, hasBack } from '../../partner.js';
 import { currentRoute, hasBadge, routeBadges, routeDone, routes } from '../../road.js';
 import { formerSecrets, secretFace, secrets, secretsOf, secretWon, titlesOf } from '../../secrets.js';
 import { allGoals, cardFace, cardInfo, editionOf, openDialog, owned, send, state, toast } from '../core.js';
@@ -14,7 +15,7 @@ import { chestClaim, chestReward } from '../../progress.js';
 import { noSpoiler, setNoSpoiler } from '../preferences.js';
 import { soundOn, toggleSound } from '../sound.js';
 
-const tabs = [['profil', 'Profil'], ['dos', 'Dos de cartes'], ['reglages', 'Réglages']];
+const tabs = [['profil', 'Profil'], ['dos', 'Dos de cartes'], ['reglages', 'Mon compte']];
 /** Other pages link to a section of the settings, such as joueur#sauvegarde. */
 const settingsHashes = ['#reglages', '#sauvegarde', '#tests'];
 const asked = new URLSearchParams(location.search).get('vue');
@@ -26,7 +27,7 @@ const tools = () => `<section class="obj-sec" id="tests"><div class="sec-head"><
       <form data-form="code" class="setting tool"><label for="code"><b>Entrer un code</b><span class="muted">Un code peut donner de l’énergie, des pièces ou des cartes.</span></label><span class="tool-do"><input id="code" data-keep type="text" name="code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="btn-green-sm">Valider</button></span></form>
       <div class="setting tool"><span><b>Réinitialiser ma progression</b><span class="muted">Tu recommences comme un nouveau joueur, avec le même pseudo.</span></span><button type="button" class="btn-white" data-act="reset">Réinitialiser</button></div></div></section>`;
 
-// The game was called SlamPocket: its keys and the id in its save files keep that name, so older games still load.
+// The game was called SlamPocket, then BoosterMania: its keys and the id in its save files keep the name slampocket, so older games still load.
 const saveVersion = 1;
 const saving = () => `<section class="obj-sec" id="sauvegarde"><div class="sec-head"><h2>Ma sauvegarde</h2></div><div class="settings card-hard">
       <div class="setting"><span><b>Exporter ma partie</b><span class="muted">Un fichier à garder, pour ne rien perdre ou pour continuer sur un autre appareil.</span></span><button type="button" class="btn-white" data-act="exportSave">${icon('download', 16)}Exporter</button></div>
@@ -38,7 +39,7 @@ const savedKeys = () => Object.keys(localStorage).filter(key => key.startsWith('
 function exportSave() {
   const data = Object.fromEntries(savedKeys().map(key => [key, localStorage.getItem(key)]));
   const blob = new Blob([JSON.stringify({ game: 'slampocket', version: saveVersion, saved: new Date().toISOString(), data })], { type: 'application/json' });
-  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `boostermania-${state.game.player.name.replace(/[^\w-]+/g, '_')}-${new Date().toISOString().slice(0, 10)}.json` });
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `packdriver-${state.game.player.name.replace(/[^\w-]+/g, '_')}-${new Date().toISOString().slice(0, 10)}.json` });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   toast('Partie exportée.');
@@ -51,7 +52,7 @@ async function importSave(file) {
   let valid = save?.game === 'slampocket' && typeof game === 'string';
   try { valid &&= Boolean(JSON.parse(game).players?.['local-player']); } catch { valid = false; }
   if (!valid || !Object.keys(save.data).every(key => key.startsWith('slampocket-') && typeof save.data[key] === 'string')) {
-    toast('Ce fichier n’est pas une sauvegarde de BoosterMania.', true);
+    toast('Ce fichier n’est pas une sauvegarde de Packdriver.', true);
     return;
   }
   const { dialog } = openDialog({
@@ -71,7 +72,7 @@ async function importSave(file) {
 
 /** What this browser remembers of the game. The choices of the player stay. */
 function forgetGame() {
-  const kept = ['slampocket-no-spoiler', 'slampocket-mission-pin', 'slampocket-sound', 'slampocket-local-v3'];
+  const kept = ['slampocket-no-spoiler', 'slampocket-sound', 'slampocket-boosty', 'slampocket-local-v3'];
   for (const key of Object.keys(localStorage)) if (key.startsWith('slampocket-') && !kept.includes(key)) localStorage.removeItem(key);
 }
 
@@ -211,8 +212,8 @@ function profileTab(player, show) {
 function backsTab(player) {
   const now = backOf(player);
   return `<div class="backs"><section class="back-now"><h2>Mon dos actuel</h2>${cardBack(now)}<p><b>${esc(now.name)}</b></p></section>
-    <section class="back-list"><h2>Choisir mon dos de carte</h2><p class="muted">Il s’affiche sur les cartes cachées de <a class="ul-link" href="jeux?jeu=memory">Memory</a>. D’autres dos arriveront plus tard.</p>
-      <div class="back-grid">${backs.map(back => `<button type="button" id="back-${back.id}" data-act="back" data-id="${back.id}" aria-pressed="${back === now}">${cardBack(back)}<span>${back === now ? icon('check', 16, '', 3) : ''}${esc(back.name)}</span></button>`).join('')}</div></section></div>`;
+    <section class="back-list"><h2>Choisir mon dos de carte</h2><p class="muted">Il s’affiche sur les cartes cachées de <a class="ul-link" href="jeux?jeu=memory">Memory</a>. Boosty en offre trois, aux paliers de <a class="ul-link" href="partenaire">votre amitié</a>. D’autres arriveront plus tard.</p>
+      <div class="back-grid">${backs.map(back => (!hasBack(player, back.id) ? `<button type="button" disabled>${cardBack(back)}<span>${icon('lock', 14)}Palier ${backStep(back.id)} de Boosty</span></button>` : `<button type="button" id="back-${back.id}" data-act="back" data-id="${back.id}" aria-pressed="${back === now}">${cardBack(back)}<span>${back === now ? icon('check', 16, '', 3) : ''}${esc(back.name)}</span></button>`)).join('')}</div></section></div>`;
 }
 
 function settingsTab(player) {

@@ -5,6 +5,7 @@ import { roadData,                                                 } from './roa
 import { generator, shuffle } from './random.js';
                                         
                                             
+                                            
 
 // The road to WrestleMania: one road for each edition, opened one after the other.
 // Each premium live event of the year is an arena with a quiz, a card mission and the opponent's mission.
@@ -73,6 +74,8 @@ export const routes          = roadData.map((route, index) => ({
                 
                  
                                               
+                    
+                                    
                     
                                                       
                                                                                                                                    
@@ -222,6 +225,17 @@ function yieldOf(book      , edition         , { match }      ) {
   }
   return total;
 }
+
+/** Whether a booster of this edition can bring a mission closer to its end. */
+export const advances = (book      , edition         , mission         , have          ) => mission.some((part, index) => {
+  const got = have[index] ?? 0;
+  if (got >= part.need) return false;
+  if (!part.pack) return yieldOf(book, edition, part) > 0;
+  // Cards out of one booster: it must be able to beat the best one so far.
+  const useful = Array.from({ length: edition.packSize }, (_, slot) => slotChances(slot, edition, book.byEdition.get(edition.id) )
+    .filter(([card, chance]) => chance > 0 && part.match(card)).map(([card]) => card.id)).filter(ids => ids.length);
+  return Math.min(useful.length, new Set(useful.flat()).size) > got;
+});
 
 /** Average number of boosters before every part is complete, when the cards fall independently. */
 function boostersFor(goals                                  ) {

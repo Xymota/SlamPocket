@@ -1,5 +1,6 @@
 import { drawBooster, recycleRewards,           } from './catalog.js';
 import { cleanCode, codeClaim, codes, testTools } from './codes.js';
+import { befriend, friendGains } from './partner.js';
 import { addBonus, claimOf, countCards, maxBonus, roadOf, won,           } from './road.js';
 import { afterQuest, afterRecharge, afterRecycle, afterRename, countForSecrets } from './secrets.js';
 
@@ -98,6 +99,7 @@ export function act(world       , player        , command         , now        ,
       grantOpenedCards(player, deck, packs, packs * edition.energyCost, now);
       countCards(player, boosters.flat());
       countForSecrets(player, boosters, now);
+      befriend(player, packs * edition.energyCost * friendGains.energy);
       return deck;
     }
     case 'recharge': {
@@ -124,6 +126,7 @@ export function act(world       , player        , command         , now        ,
       if (!quest || (player.daily.counts[quest.id] ?? 0) < quest.goal || player.daily.claimed.includes(quest.id)) throw Error('Récompense indisponible.');
       player.daily.claimed.push(quest.id);
       afterQuest(player);
+      befriend(player, friendGains.quest);
       player.coins += quest.reward;
       break;
     }

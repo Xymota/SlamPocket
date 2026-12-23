@@ -3,6 +3,7 @@ import { chromeId, recycleRewards,                      } from './catalog.js';
 import { actFlip } from './flip.js';
 import { quests,             } from './game.js';
 import { cena, champions } from './champions.js';
+import { actPartner, befriend, befriendGame, friendGains, partnerCommands } from './partner.js';
 import { actRoad, hasBadge, roadCommands } from './road.js';
 import { actProfile, profileCommands } from './profile.js';
 import { actRumble, rumbleCommands } from './rumble.js';
@@ -105,17 +106,22 @@ export function goalProgress(goal      , player        )                        
 }
 
 // Ring Flip is set aside: its command is not accepted from players for now.
-export const progressCommands = ['goal', 'chest', 'arcade', ...roadCommands, ...secretCommands, ...rumbleCommands, ...profileCommands];
+export const progressCommands = ['goal', 'chest', 'arcade', ...roadCommands, ...secretCommands, ...rumbleCommands, ...profileCommands, ...partnerCommands];
 
 export function actProgress(
   player        , command                                                                                                       , book      ,
   random = Math.random,
 )           {
   if (command.type === 'flip') return actFlip(player, command.moves);
-  if (roadCommands.includes(command.type)) return actRoad(player, command, caseFor(player));
+  if (roadCommands.includes(command.type)) {
+    const result = actRoad(player, command, caseFor(player));
+    if (command.type === 'arena-badge') befriend(player, friendGains.badge);
+    return result;
+  }
   if (secretCommands.includes(command.type)) return actSecret(player, command, book);
   if (rumbleCommands.includes(command.type)) return actRumble(player, command, book, random);
   if (profileCommands.includes(command.type)) return actProfile(player, command, book);
+  if (partnerCommands.includes(command.type)) return actPartner(player, command);
   const claims = player.claims ??= {};
   const grant = (id        , coins        ) => { claims[id] = coins; player.coins += coins; };
   if (command.type === 'goal') {
@@ -148,6 +154,9 @@ export function actProgress(
   player.daily.counts[arcadeCount(command.id)] = round + 1;
   player.daily.counts.arcade = (player.daily.counts.arcade ?? 0) + 1;
   afterArcade(player, command.id, command.moves, verdict.won, seed, won > 0);
-  if (verdict.won) player.wins++;
+  if (verdict.won) {
+    player.wins++;
+    befriendGame(player, command.id);
+  }
   return [verdict.won ? 'won' : 'lost'];
 }

@@ -1,10 +1,12 @@
 // Shared state, commands, dialogs and card drawing for every page.
 import { level, recycleRewards } from '../catalog.js';
+import { friendLevel } from '../partner.js';
 import { goalProgress, goals } from '../progress.js';
 import { secrets } from '../secrets.js';
 import { book, request } from './api.js';
 import { foilOf } from './foil.js';
 import { coin, esc, icon } from './markup.js';
+import { boostySize } from './preferences.js';
 
 export const state = { game: undefined, busy: false };
 const listeners = new Set();
@@ -16,9 +18,11 @@ export function setGame(data) {
   const changed = !state.game || version(state.game) !== version(data);
   const known = state.game?.player.road?.secrets;
   const found = state.game ? secrets.filter(({ id }) => data.player.road?.secrets?.[id] && !known?.[id]) : [];
+  const closer = state.game && friendLevel(data.player) > friendLevel(state.game.player) && boostySize() !== 'non';
   state.game = data;
   if (changed) tell(() => { for (const listener of listeners) listener(); });
   for (const { name } of found) tell(() => toast(`Secret découvert : ${name}. Va voir la page Arènes.`));
+  if (closer) tell(() => toast(`Palier ${friendLevel(data.player)} atteint avec Boosty.`));
 }
 
 let held;

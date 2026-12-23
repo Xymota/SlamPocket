@@ -40,14 +40,6 @@ export const belt = (won, size = 220, name = 'WWE Championship') => `<svg class=
   <svg x="94" y="24" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS.crown}</svg>
   <path class="plate-band" d="M50 69h120v18H50z"/><text x="110" y="82" text-anchor="middle" textLength="108" lengthAdjust="spacingAndGlyphs">${esc(name)}</text></svg>`;
 
-/** The BM monogram: the initials of the title font (Anton, slanted), drawn as outlines so it needs no font. */
-const MONOGRAM = '<path d="M5 49.69 12.08 14.31H21.66Q25.52 14.31 26.91 16.19Q28.29 18.07 27.42 22.39L27.12 23.94Q26.62 26.43 25.41 27.98Q24.21 29.53 22.28 30.01Q24.55 30.61 24.92 32.83Q25.29 35.06 24.66 38.25Q23.97 41.69 22.81 44.26Q21.65 46.83 19.68 48.26Q17.7 49.69 14.59 49.69ZM16.33 27.64H17.77Q18.76 27.64 19.19 26.87Q19.63 26.11 19.84 25.04L20.55 21.49Q20.89 19.78 19.38 19.78H17.9ZM13.86 43.46Q16.62 43.46 17.14 40.84L18.03 36.42Q18.33 34.91 18.05 34.04Q17.77 33.17 16.53 33.17H15.22L13.17 43.42Q13.6 43.46 13.86 43.46Z" fill="#e4002b"/><path d="M24.35 49.69 31.42 14.31H42.2L40.86 35.88L48.13 14.31H59L51.92 49.69H45.45L50.55 24.2L41.39 49.69H35.04L35.84 24.2L30.74 49.69Z" fill="#fff"/>';
-/** The monogram alone, for the dark header. */
-export const brandMark = (height = 32) =>
-  `<svg width="${Math.round(height * 58 / 38)}" height="${height}" viewBox="3 13 58 38" aria-hidden="true">${MONOGRAM}</svg>`;
-/** The monogram on a dark tile, readable on light and dark browser tabs. */
-export const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 3 58 58"><rect x="3" y="3" width="58" height="58" rx="9" fill="#161719"/>${MONOGRAM}</svg>`;
-
 const PALETTE = [
   '#c8283c', '#102033', '#2346ff', '#7c3aed', '#0f9d58', '#e11d74', '#d97706', '#0ea5e9',
 ];

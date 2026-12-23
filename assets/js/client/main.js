@@ -1,13 +1,17 @@
 // Starts the page: loads the game, draws the view, keeps the header and timers up to date.
 import { energyInterval, quests } from '../game.js';
 import { chestClaim } from '../progress.js';
+import { friendSteps, giftEnergy, giftReady, stepsReady } from '../partner.js';
 import { activeMission } from '../road.js';
+import { drawBuddy, hug } from './buddy.js';
 import { connect, isLocal } from './api.js';
 import { allGoals, onChange, send, openCard, playerName, cardTitle, refresh, setGame, state } from './core.js';
 import { openHelp } from './aide.js';
 import { clock, esc, icon } from './markup.js';
 import { startFoil } from './foil.js';
 import { startMenus } from './menus.js';
+import { runningQuests } from './missions.js';
+import { boostySize, startPins } from './preferences.js';
 import { findSecret, secretNotices } from './secrets.js';
 import { cloverPage, isOpen, secrets } from '../secrets.js';
 
@@ -82,11 +86,17 @@ function notices() {
     if ((player.daily.counts[quest.id] ?? 0) >= quest.goal && !player.daily.claimed.includes(quest.id)) list.push([`quest:${quest.id}:${player.daily.date}`, 'objectifs', `Quête réussie : ${quest.label.toLowerCase()}. ${quest.reward} pièces à récupérer.`]);
   }
   if (!Object.hasOwn(player.claims, chestClaim(player.daily.date))) list.push([chestClaim(player.daily.date), 'joueur', 'Le coffre du jour est prêt sur ton profil.']);
+  // Without Boosty on the pages, he keeps quiet too.
+  if (boostySize() !== 'non') {
+    for (const step of stepsReady(player)) list.push([`friend:${step}`, 'partenaire', `Palier ${step} avec Boosty : ${friendSteps[step - 1].text}, à récupérer.`]);
+    if (giftReady(player)) list.push([`gift:${player.daily.date}`, 'partenaire', `Le cadeau de Boosty est prêt : ${giftEnergy(player)} d’énergie.`]);
+  }
   const hidden = new Set(dismissed());
   return list.filter(([id]) => !hidden.has(id));
 }
 
 function drawHeader() {
+  drawBuddy();
   const { player } = state.game;
   document.getElementById('hdr-coins').textContent = player.coins.toLocaleString('fr-FR');
   document.getElementById('hdr-avatar').textContent = player.name.slice(0, 2).toUpperCase();
@@ -124,6 +134,8 @@ document.addEventListener('click', event => {
   if (!state.game || target.closest('dialog')) return;
   if (target.closest('[data-peek]')) { findSecret('under-ring'); return; }
   if (target.closest('[data-laptop]')) { findSecret('2011-gm'); return; }
+  const friend = target.closest('[data-hug]');
+  if (friend) { hug(friend); return; }
   const help = target.closest('[data-help]');
   if (help) { openHelp(help.dataset.help); return; }
   const hidden = target.closest('[data-later]');
@@ -148,6 +160,7 @@ try {
   // Views read the catalogue as soon as they load, so it must be there first.
   view = await import(`./views/${page}.js`);
   setGame(data);
+  startPins(runningQuests().map(({ id }) => id));
   view.start?.(draw);
   draw();
   drawHeader();

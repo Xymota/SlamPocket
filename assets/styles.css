@@ -259,12 +259,6 @@ code { font-family: var(--f-mono); }
 .sp-txt code { font-size: 12px; color: var(--muted); }
 .chip-soft { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; background: var(--soft); border-radius: var(--r-pill); font-size: 14px; font-weight: 600; }
 .event-card { width: 100%; max-width: 448px; margin-top: 20px; padding: 14px 14px 14px; }
-.ev-title { display: flex; align-items: center; gap: 10px; line-height: 32px; }
-.ev-title strong { flex: 1; min-width: 0; font-family: var(--f-display); font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
-.ev-title > span:last-child { flex: none; font-size: 14px; color: var(--muted); }
-.zap-badge { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--pink); color: #fff; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; }
-.zap-badge .ic { fill: #fff; width: 14px; height: 14px; }
-.ev-line { margin-top: 8px; font-size: 14px; line-height: 20px; }
 .ev-muted { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .ev-muted b { color: var(--ink); }
 .ev-chips { display: flex; gap: 8px; margin-top: 10px; }
@@ -373,7 +367,6 @@ code { font-family: var(--f-mono); }
 .mob-col { max-width: 448px; margin: 0 auto; }
 .mob-col .sound-note { width: 100%; margin-top: 10px; }
 .mob-col .event-card { margin-top: 12px; }
-.mob-col .ev-line { margin-top: 6px; font-size: 13px; }
 .mob-col .ev-muted { font-size: 13px; }
 .booster-box { margin-top: 12px; padding: 14px; border-radius: var(--r-16); }
 .bb-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 2px dashed var(--line); }
@@ -389,8 +382,6 @@ code { font-family: var(--f-mono); }
 .booster-box .btn-open, .booster-box .btn-all { width: auto; font-size: 16px; }
 .booster-box .sel-anchor { margin-top: 12px; }
 @media (max-width: 639px) {
-  .mob-col .event-card .ev-title strong { font-size: 17px; }
-  .mob-col .ev-title > span:last-child { font-size: 12px; }
 }
 
 /* ===== Collection ===== */
@@ -783,9 +774,6 @@ code { font-family: var(--f-mono); }
 @media (max-width: 1023px) {
   .h-home { margin-top: -14px; }
   .mob-col .event-card { padding: 9px 12px 10px; }
-  .mob-col .ev-title { line-height: 24px; gap: 8px; }
-  .mob-col .zap-badge { width: 24px; height: 24px; }
-  .mob-col .ev-line { margin-top: 6px; font-size: 13px; line-height: 18px; }
   .mob-col .ev-muted { margin-top: 4px; font-size: 13px; line-height: 18px; }
   .mob-col .ev-chips { margin-top: 10px; }
   .mob-col .ev-chip { height: 36px; }

@@ -19,7 +19,7 @@ const part = (title, lines) => `<section class="help"><h3>${title}</h3><ul>${lin
 export const energyHelp = () => part('L’énergie', [
   `Elle ouvre les boosters. Ta réserve va jusqu’à <b>${maxEnergy}</b> et gagne <b>1 toutes les ${minutes} minutes</b>, gratuitement, même quand le site est fermé.`,
   'Réserve pleine, la recharge s’arrête : ouvre un booster pour la relancer.',
-  `L’<b>énergie bonus</b> s’ajoute à la réserve et sert quand celle-ci est vide. Elle vient des badges, de certains secrets et de tes achats, jusqu’à ${maxBonus}.`,
+  `L’<b>énergie bonus</b> s’ajoute à la réserve et sert quand celle-ci est vide. Elle vient des badges, de certains secrets, de tes achats et des cadeaux de Boosty. Au-delà de ${maxBonus}, seuls Boosty et les codes en ajoutent.`,
   `Tu peux en acheter ${energyPrices.length} par jour, de ${energyPrices[0]} à ${number(energyPrices.at(-1))} pièces.`,
 ]) + part('Les pièces', [
   `Le coffre du jour, sur ton profil : <b>${chestReward}</b>.`,

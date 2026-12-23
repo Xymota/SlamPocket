@@ -1,13 +1,17 @@
 // What a player chooses for their profile: the back of the cards, the banner and the cards on show.
 import { level,                      } from './catalog.js';
+import { hasBack } from './partner.js';
 import { roadOf } from './road.js';
                                         
 
-/** The backs every player has from the start. The pictures are in src/assets/dos; keep the ids, players' choices use them. */
+/** The backs of the cards. Every player has the first three, and Boosty gives the others (`friendSteps` in src/partner.ts). The pictures are in src/assets/dos; keep the ids, players' choices use them. */
 export const backs = [
   { id: 'wwe', name: 'Logo WWE', file: '001-wwe.png' },
   { id: 'raw', name: 'Raw', file: '127-raw.png' },
   { id: 'smackdown', name: 'SmackDown', file: '060-smackdown.png' },
+  { id: 'cadeau', name: 'Paquet cadeau', file: '010-cadeau.png' },
+  { id: 'cirque', name: 'Étoile de cirque', file: '083-cirque.png' },
+  { id: 'diamants', name: 'Diamants', file: '251-diamants.png' },
 ];
 /** The colours of a banner are in src/profile.css, under `.banner-<id>`. */
 export const banners = [
@@ -40,7 +44,7 @@ export function actProfile(player        , command                              
   const road = roadOf(player);
   if (command.type === 'profile-back') {
     const back = backs.find(({ id }) => id === command.id);
-    if (!back) throw Error('Ce dos de carte n’est pas disponible.');
+    if (!back || !hasBack(player, back.id)) throw Error('Ce dos de carte n’est pas disponible.');
     road.profile = { ...road.profile, back: back.id };
     return [];
   }

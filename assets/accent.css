@@ -165,7 +165,9 @@ button.card-hard:hover, a.card-hard:hover, .set-card:hover { border-color: #fff;
 :root { --f-catch: "Anton", "Impact", "Arial Narrow", sans-serif; }
 .logo-text, .h-page, .h-home, .tour .h-tour, .sec-head h2, .h2-big, .ring-head h2, .rumble > h2, .g-body h2, .tc-head h2, .modal-head h2, .play-head h1, .play-head h2 {
   font-family: var(--f-catch); font-weight: 400; font-style: italic; font-synthesis: style; text-transform: uppercase; letter-spacing: .01em; }
-.logo-text { font-size: 30px; letter-spacing: .02em; } @media (min-width: 1024px) and (max-width: 1099px) { .logo-text { display: none; } }
+.logo-text { font-size: 30px; letter-spacing: .02em; } @media (min-width: 1024px) and (max-width: 1099px) { .logo-text { font-size: 26px; } }
+/* On a phone the name takes two short lines, next to the coins. */
+@media (max-width: 639px) { .logo-text { display: grid; font-size: 17px; letter-spacing: 0; line-height: 1.05; } } @media (max-width: 359px) { .logo-text { font-size: 14px; } }
 .h-page { font-size: 44px; line-height: 1.02; } @media (min-width: 640px) { .h-page { font-size: 72px; } }
 .h-home { font-size: clamp(38px, calc(24px + 4.6vw), 84px); line-height: 1; }
 .tour .h-tour { font-size: clamp(40px, 6.2vw, 84px); line-height: 1; }
@@ -202,3 +204,13 @@ button.card-hard:hover, a.card-hard:hover, .set-card:hover { border-color: #fff;
 .rate-list { gap: 0; } .rate-list li { display: grid; grid-template-columns: 124px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--muted); } .rate-list li:nth-child(odd) { background: #2a2b2f; } .rate-list .rarity { justify-self: start; white-space: nowrap; } .rate-list b { color: #fff; font-family: var(--f-mono); }
 .help { display: grid; gap: 8px; } .help h3 { font-size: 16px; } .help p, .help li { font-size: 14.5px; line-height: 1.5; color: #c9cbd0; } .help b { color: #fff; } .help ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; list-style: disc; }
 @media (max-width: 479px) { .booster-box .btn-open { gap: 6px; padding: 0 6px; } .booster-box .open-cost { padding: 0 5px; font-size: 13px; } .booster-box .open-cost svg { display: none; } .rate-list li { grid-template-columns: 116px 1fr auto; padding: 8px; gap: 6px; } .rate-list b { font-size: 12px; } .shop-steps { gap: 5px; } .shop-steps li { font-size: 12.5px; } }
+
+/* ===== Pinned quests: one link on each quest, and a green tick when the booster on screen helps ===== */
+.pin-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; } .pin-link .ic { flex: none; color: var(--muted); } .pin-link span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.stage-foot { align-items: center; } .stage-foot .pin-link { flex-basis: 100%; }
+.pin-foot { flex-wrap: wrap; gap: 4px 10px; } .pin-ok { display: inline-flex; align-items: center; gap: 5px; color: #4ade80; font-weight: 600; } .pin-ok .ic { flex: none; }
+
+/* The logo in the header, and Boosty. His places on the pages are in src/partner.css. */
+.logo { gap: 8px; }
+.boosty { display: block; width: 170px; height: auto; pointer-events: none; }
+.prose .boosty { margin-top: 28px; }
